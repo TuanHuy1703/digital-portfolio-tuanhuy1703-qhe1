@@ -1830,3 +1830,64 @@ html[data-theme="dark"] .turn h2 .title-accent{
     line-height: 1.24;
   }
 }
+
+
+/* ================================================================
+   INTERACTION FEEDBACK
+   Movement uses transform, translate and opacity, so it never shifts layout.
+   ================================================================ */
+
+/* Reading progress along the lower edge of the header. */
+.scroll-progress{
+  position:absolute;left:0;right:0;bottom:-1px;height:3px;pointer-events:none;
+  background:linear-gradient(90deg,#287bc2,#7cc0f5);
+  transform:scaleX(0);transform-origin:0 50%;
+}
+html[data-theme="dark"] .scroll-progress{background:linear-gradient(90deg,#3f8fd3,#a8d6ff)}
+
+@media (prefers-reduced-motion:no-preference){
+  /* Links that used to jump on hover now glide. */
+  .index a{transition:transform .28s var(--liquid-ease),color .25s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease}
+  .footer-links a{transition:transform .28s var(--liquid-ease),color .25s ease,text-decoration-color .25s ease}
+  .link{transition:text-decoration-thickness .25s ease,text-underline-offset .25s ease}
+  .filters button{transition:transform .25s var(--liquid-ease),box-shadow .25s ease,background .25s ease,color .25s ease}
+  .filters button:active,.work-list a:active,.library a:active{transform:scale(.985)}
+
+  /* Press ripple. The repeated class outranks the ".card > *" layering rules. */
+  .press-ripple.press-ripple.press-ripple{
+    position:absolute;z-index:0;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(72,146,214,.3),rgba(72,146,214,.16) 62%,rgba(72,146,214,0) 72%);
+    animation:press-ripple .65s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .button>.press-ripple,.filters button[aria-pressed=true]>.press-ripple,
+  html[data-theme="dark"] .press-ripple{
+    background:radial-gradient(circle,rgba(255,255,255,.38),rgba(255,255,255,.2) 62%,rgba(255,255,255,0) 72%);
+  }
+
+  .folders > li.is-tilting:not(.scroll-in){
+    transform:rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));will-change:transform;
+  }
+
+  /* Image viewer: the picture grows out of its thumbnail (see script.js). */
+  .lightbox img{transform-origin:0 0}
+  .lightbox[open] .lightbox-close{animation:viewer-control .3s .16s ease both}
+
+  /* Theme change: the new theme opens as a circle centred on the switch. */
+  html.theme-switching *,html.theme-switching *::before,html.theme-switching *::after{transition:none!important}
+  html.theme-switching .theme-switch-thumb{transition:transform .28s var(--liquid-ease)!important}
+  html.theme-switching .folders > li{view-transition-name:none!important}
+  html.theme-switching::view-transition-old(root){animation:none;mix-blend-mode:normal}
+  html.theme-switching::view-transition-new(root){
+    animation:theme-reveal .55s cubic-bezier(.4,0,.2,1) both;mix-blend-mode:normal;
+  }
+}
+@keyframes press-ripple{
+  from{transform:scale(0);opacity:1}
+  to{transform:scale(1.35);opacity:0}
+}
+@keyframes viewer-control{from{opacity:0;transform:translateY(-8px)}}
+@keyframes theme-reveal{
+  from{clip-path:circle(0 at var(--reveal-x,100%) var(--reveal-y,0))}
+  to{clip-path:circle(var(--reveal-r,150vmax) at var(--reveal-x,100%) var(--reveal-y,0))}
+}
+@media print{.scroll-progress{display:none}}

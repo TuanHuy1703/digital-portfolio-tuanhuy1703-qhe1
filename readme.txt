@@ -5,7 +5,7 @@ CẤU TRÚC WEBSITE (ĐÃ TÁCH 3 TRANG THEO ĐỀ BÀI)
 - projects.html: Trang Dự án, sáu bài tập, quy trình, minh chứng và thư viện PDF.
 - reflection.html: Trang Tổng kết, thách thức, cách xử lý, bài học và định hướng.
 - styles.css: Giao diện Material Liquid Glass màu xanh, responsive và print styles.
-- script.js: Bộ lọc dự án, modal có hỗ trợ bàn phím, highlight kính phản chiếu và chuyển đổi giao diện sáng/tối.
+- script.js: Bộ lọc dự án, modal có hỗ trợ bàn phím, highlight kính phản chiếu, chuyển đổi giao diện sáng/tối và phản hồi khi tương tác (gợn sáng khi nhấn, thư mục nghiêng theo con trỏ, thanh tiến độ đọc).
 - Nút Chế độ tối/sáng xuất hiện trên cả 3 trang; lựa chọn được lưu trong trình duyệt và đồng bộ khi chuyển trang.
 - assets/: 7 PDF, ảnh infographic trích từ trang 6 báo cáo Bài 5.
 

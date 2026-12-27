@@ -37,9 +37,40 @@
     updateControls();
   };
 
+  // The new theme spreads out from the switch itself. Browsers without View
+  // Transitions, and reduced-motion users, get the plain instant change.
+  let themeRun = 0;
+  const revealTheme = (theme, button) => {
+    if (!document.startViewTransition || reduceMotion.matches) { applyTheme(theme); return; }
+    const run = ++themeRun;
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.style.setProperty("--reveal-x", `${x}px`);
+    root.style.setProperty("--reveal-y", `${y}px`);
+    root.style.setProperty("--reveal-r", `${Math.ceil(radius)}px`);
+    root.classList.add("theme-switching");
+    const done = () => { if (run === themeRun) root.classList.remove("theme-switching"); };
+    const transition = document.startViewTransition(() => applyTheme(theme));
+    transition.ready.catch(() => {}); // Skipped when the switch is pressed again.
+    transition.finished.then(done, done);
+  };
+
   buttons.forEach((button) => button.addEventListener("click", () => {
-    applyTheme(readTheme() === "dark" ? "light" : "dark");
+    revealTheme(readTheme() === "dark" ? "light" : "dark", button);
   }));
+
+  // While the reveal plays, the browser hands every click to <html>. Pass on
+  // those that land on the switch, so a quick second press still counts.
+  document.addEventListener("click", (event) => {
+    if (event.target !== root || !root.classList.contains("theme-switching")) return;
+    const pressed = buttons.find((button) => {
+      const rect = button.getBoundingClientRect();
+      return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+    });
+    if (pressed) pressed.click();
+  });
 
   // Keep already-open portfolio tabs in sync when the choice changes elsewhere.
   window.addEventListener("storage", (event) => {
@@ -119,17 +150,65 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const dialog = document.getElementById("lightbox");
   if (!dialog || !dialog.showModal) return;
   const image = dialog.querySelector("img");
+  const scroller = dialog.querySelector(".lightbox-scroll");
+  let thumb = null;
+  let closing = false;
+
+  // Transform that lays the large image exactly over its thumbnail.
+  const overThumb = () => {
+    const from = thumb.getBoundingClientRect();
+    const to = image.getBoundingClientRect();
+    if (!from.width || !to.width) return "scale(.96)";
+    return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+  };
+  const timing = (duration) => ({ duration, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" });
+  const canAnimate = () => !reduceMotion.matches && typeof image.animate === "function";
+  const reset = () => {
+    [dialog, image].forEach((element) => {
+      if (element.getAnimations) element.getAnimations().forEach((animation) => animation.cancel());
+    });
+    if (thumb) thumb.style.removeProperty("opacity");
+    closing = false;
+  };
+
+  const open = (link) => {
+    reset();
+    thumb = link.querySelector("img");
+    // Known dimensions let the viewer lay out before the file has decoded.
+    image.width = thumb.getAttribute("width");
+    image.height = thumb.getAttribute("height");
+    image.src = link.href;
+    image.alt = thumb.alt;
+    dialog.showModal();
+    scroller.scrollTo(0, 0);
+    if (!canAnimate()) return;
+    const start = overThumb();
+    thumb.style.opacity = "0";
+    image.animate([{ transform: start }, { transform: "none" }], timing(460));
+    dialog.animate([{ backgroundColor: "rgba(10,15,19,0)" }, {}], timing(320));
+  };
+
+  const close = () => {
+    if (closing || !dialog.open) return;
+    if (!canAnimate()) { dialog.close(); return; }
+    closing = true;
+    // Measure the resting position, not one caught halfway through opening.
+    image.getAnimations().forEach((animation) => animation.cancel());
+    const end = overThumb();
+    dialog.animate([{}, { backgroundColor: "rgba(10,15,19,0)" }], timing(320));
+    const shrink = image.animate([{ transform: "none" }, { transform: end }], timing(340));
+    shrink.finished.then(() => dialog.close(), () => {});
+  };
 
   document.querySelectorAll("a[data-zoom]").forEach((link) => link.addEventListener("click", (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
-    image.src = link.href;
-    image.alt = link.querySelector("img").alt;
-    dialog.showModal();
-    dialog.querySelector(".lightbox-scroll").scrollTo(0, 0);
+    open(link);
   }));
-  // Anything except the image itself closes the viewer; Esc is built in.
-  dialog.addEventListener("click", (event) => { if (event.target !== image) dialog.close(); });
+  // Anything except the image itself closes the viewer; so does Esc.
+  dialog.addEventListener("click", (event) => { if (event.target !== image) close(); });
+  dialog.addEventListener("cancel", (event) => { event.preventDefault(); close(); });
+  dialog.addEventListener("close", reset);
 })();
 
 /* ---------- Deep links such as projects.html#library ----------
@@ -236,10 +315,18 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
    after the reader starts moving down the page. */
 (() => {
   const root = document.documentElement;
+  const topbar = document.querySelector(".topbar");
+  const progress = document.createElement("span");
+  progress.className = "scroll-progress";
+  progress.setAttribute("aria-hidden", "true");
+  if (topbar) topbar.append(progress);
   let queued = false;
   const update = () => {
     queued = false;
     root.classList.toggle("is-scrolled", window.scrollY > 12);
+    const range = root.scrollHeight - window.innerHeight;
+    const ratio = range > 0 ? Math.max(0, Math.min(1, window.scrollY / range)) : 0;
+    progress.style.transform = `scaleX(${ratio})`;
   };
   const requestUpdate = () => {
     if (!queued) {
@@ -248,6 +335,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     }
   };
   window.addEventListener("scroll", requestUpdate, { passive: true });
+  window.addEventListener("resize", requestUpdate, { passive: true });
   update();
 })();
 
@@ -263,6 +351,10 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let navigationPending = false;
 
+  // Hosts may serve projects.html as /projects, so compare pages, not spellings.
+  const pageOf = (url) => url.pathname.replace(/\/index(\.html?)?$/i, "/").replace(/\.html?$/i, "").replace(/(.)\/$/, "$1");
+  const isSamePage = (url) => pageOf(url) === pageOf(location);
+
   let pill = null;
   if (nav && navLinks.length) {
     pill = document.createElement('span');
@@ -274,7 +366,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const findLibraryLink = () => navLinks.find((link) => {
     try {
       const url = new URL(link.href, location.href);
-      return url.hash === '#library' && url.pathname === location.pathname;
+      return url.hash === '#library' && isSamePage(url);
     } catch (_) { return false; }
   });
 
@@ -313,6 +405,28 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   window.addEventListener('resize', refresh, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh).catch(() => {});
 
+  // The pill leans toward whichever tab is being pointed at, then returns home.
+  if (nav && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    navLinks.forEach((link) => link.addEventListener('pointerenter', () => {
+      if (!navigationPending) movePill(link, true);
+    }));
+    nav.addEventListener('pointerleave', () => {
+      if (navigationPending) return;
+      const link = currentLink();
+      markCurrent(link);
+      movePill(link, true);
+    });
+  }
+
+  // Going Back can restore this page exactly as it was left: faded out.
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    navigationPending = false;
+    root.classList.remove('page-leaving');
+    const link = currentLink();
+    if (link) { markCurrent(link); movePill(link, false); }
+  });
+
   // Clear the first-load class once its entrance motion has completed.
   const main = document.querySelector('main');
   if (root.classList.contains('page-entering') && main) {
@@ -335,7 +449,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (target) target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
   };
 
-  const isHtmlDocument = (url) => /\.html?$/i.test(url.pathname) || url.pathname.endsWith('/');
+  const isHtmlDocument = (url) => /\.html?$/i.test(url.pathname) || !/\.[^/]+$/.test(url.pathname);
 
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href]');
@@ -353,19 +467,19 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const isNavControl = isNavLink || isBrand;
 
     // Preserve native in-page anchors; only the header uses the animated pill.
-    if (destination.pathname === location.pathname && !isNavControl) return;
-    if (destination.pathname === location.pathname && destination.hash === location.hash) return;
+    if (isSamePage(destination) && !isNavControl) return;
+    if (isSamePage(destination) && destination.hash === location.hash) return;
 
     event.preventDefault();
     if (navigationPending || root.classList.contains('page-leaving')) return;
 
     // Same-document navigation (e.g. Projects -> Tài liệu) moves the pill and
     // scrolls without reloading the page or starting a cross-page transition.
-    if (destination.pathname === location.pathname) {
+    if (isSamePage(destination)) {
       if (isNavLink) { markCurrent(link); movePill(link, true); }
       else if (isBrand && navLinks.length) {
         const home = navLinks.find((item) => {
-          try { return new URL(item.href, location.href).pathname.endsWith('/index.html'); }
+          try { return pageOf(new URL(item.href, location.href)) === pageOf(new URL(brand.href, location.href)); }
           catch (_) { return false; }
         });
         if (home) { markCurrent(home); movePill(home, true); }
@@ -380,7 +494,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       movePill(link, true);
     } else if (isBrand && navLinks.length) {
       const home = navLinks.find((item) => {
-        try { return new URL(item.href, location.href).pathname.endsWith('/index.html'); }
+        try { return pageOf(new URL(item.href, location.href)) === pageOf(new URL(brand.href, location.href)); }
         catch (_) { return false; }
       });
       if (home) { markCurrent(home); movePill(home, true); }
@@ -391,4 +505,100 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const delay = reduceMotion.matches ? 0 : (isNavControl ? 430 : 340);
     window.setTimeout(() => window.location.assign(destination.href), delay);
   });
+})();
+
+/* ---------- Press ripple ----------
+   Light spreads from the exact point pressed. Touch waits for the finger to
+   lift, so scrolling past a card never triggers it. */
+(() => {
+  if (reduceMotion.matches) return;
+  const pressable = ".button, .filters button, .work-list a, .library a, .folder-front";
+
+  const ripple = (event) => {
+    if (event.button !== 0 || !event.target.closest) return;
+    const surface = event.target.closest(pressable);
+    if (!surface) return;
+    const rect = surface.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const size = 2 * Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y));
+    const wave = document.createElement("span");
+    wave.className = "press-ripple";
+    wave.setAttribute("aria-hidden", "true");
+    wave.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;
+    wave.addEventListener("animationend", () => wave.remove());
+    surface.append(wave);
+  };
+  document.addEventListener("pointerdown", (event) => { if (event.pointerType === "mouse") ripple(event); }, { passive: true });
+  document.addEventListener("pointerup", (event) => { if (event.pointerType !== "mouse") ripple(event); }, { passive: true });
+})();
+
+/* ---------- Pointer-following depth ----------
+   Folders tilt, buttons lean and the portrait drifts toward the pointer. Every
+   value eases toward its target each frame, and the loop stops once settled. */
+(() => {
+  if (reduceMotion.matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+  // render() receives the pointer position across the element, from -1 to 1.
+  const follow = (area, render, clear) => {
+    let box = null;
+    let frame = 0;
+    let last = 0;
+    let x = 0, y = 0, targetX = 0, targetY = 0;
+
+    const tick = (now) => {
+      const ease = 1 - Math.exp(-Math.min(now - last, 50) / 90); // Same speed at 60 and 120 Hz.
+      last = now;
+      x += (targetX - x) * ease;
+      y += (targetY - y) * ease;
+      if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.002) {
+        render(x, y);
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      x = targetX; y = targetY; frame = 0;
+      if (box) render(x, y); else clear();
+    };
+    const start = () => {
+      if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+    };
+    // Measured once on entry, in page coordinates, so the element's own
+    // movement never feeds back into the reading.
+    const measure = () => {
+      const rect = area.getBoundingClientRect();
+      box = { left: rect.left + window.scrollX, top: rect.top + window.scrollY, width: rect.width, height: rect.height };
+    };
+    const clamp = (value) => Math.max(-1, Math.min(1, value));
+
+    area.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch") return;
+      if (!box) measure();
+      targetX = clamp(((event.pageX - box.left) / box.width) * 2 - 1);
+      targetY = clamp(((event.pageY - box.top) / box.height) * 2 - 1);
+      start();
+    }, { passive: true });
+    area.addEventListener("pointerleave", () => {
+      box = null; targetX = 0; targetY = 0;
+      start();
+    }, { passive: true });
+  };
+
+  document.querySelectorAll(".folders > li").forEach((card) => follow(card,
+    (x, y) => {
+      card.style.setProperty("--tilt-x", `${(-y * 4).toFixed(2)}deg`);
+      card.style.setProperty("--tilt-y", `${(x * 5).toFixed(2)}deg`);
+      card.classList.add("is-tilting");
+    },
+    () => card.classList.remove("is-tilting")));
+
+  document.querySelectorAll(".button").forEach((button) => follow(button,
+    (x, y) => { button.style.translate = `${(x * 5).toFixed(2)}px ${(y * 3).toFixed(2)}px`; },
+    () => button.style.removeProperty("translate")));
+
+  const hero = document.querySelector(".hero");
+  const portrait = hero && hero.querySelector(".portrait");
+  // Vertical drift only goes down: the photo must never lift off the hero's edge.
+  if (portrait) follow(hero,
+    (x, y) => { portrait.style.translate = `${(x * 10).toFixed(2)}px ${(Math.max(0, y) * 8).toFixed(2)}px`; },
+    () => portrait.style.removeProperty("translate"));
 })();

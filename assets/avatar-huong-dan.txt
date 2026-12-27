@@ -1,0 +1,13 @@
+LOGO RIÊNG TRÊN THANH ĐIỀU HƯỚNG
+
+1. Đặt logo PNG của bạn vào thư mục assets/.
+2. Đặt tên chính xác là: logo.png
+3. Có thể dùng PNG nền trong suốt; ảnh vuông hoặc ngang đều được.
+4. Giữ nguyên tên file logo.png để website tự nhận ảnh trên cả 3 trang.
+5. Không cần sửa HTML hoặc CSS. Sau khi thay file, tải lại website bằng Ctrl + F5.
+
+Ảnh logo trên thanh điều hướng dùng object-fit: contain nên giữ nguyên tỷ lệ, không bị crop hoặc ép thành hình tròn. Logo được đặt trong khung Material Liquid Glass màu xanh.
+
+ẢNH CHÂN DUNG RIÊNG
+
+Tệp assets/avatar.png vẫn được dùng làm ảnh chân dung lớn trong phần giới thiệu ở trang chủ. Bạn có thể giữ nguyên hoặc thay riêng ảnh này; nó không ảnh hưởng đến logo.png.

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nguyễn Tuấn Huy — Digital Portfolio</title>
+  <meta name="description" content="Trang giới thiệu Digital Portfolio của Nguyễn Tuấn Huy, sinh viên ngành Kinh tế, Trường Đại học Kinh tế, ĐHQGHN.">
+  <meta name="theme-color" content="#eaf1fb">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=th20261227">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=th20261227">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Archivo:wdth,wght@100..125,400..800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    try {
+      const root = document.documentElement;
+      root.classList.add("has-js");
+      const savedTheme = localStorage.getItem("digital-portfolio-theme-v2");
+      root.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        root.classList.add("page-entering");
+      }
+    } catch (_) { document.documentElement.dataset.theme = "light"; }
+  </script>
+  <link rel="stylesheet" href="styles.css?v=vietnamese-diacritic-spacing-20261227">
+</head>
+<body id="top">
+<a class="skip" href="#main">Chuyển đến nội dung</a>
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="Nguyễn Tuấn Huy - QHE 1, về trang chủ"><span class="brand-logo-frame"><img class="brand-logo" src="assets/logo.png" alt="" width="1058" height="750"></span><span>Nguyễn Tuấn Huy - QHE 1</span></a>
+  <nav aria-label="Điều hướng chính">
+    <a href="index.html" aria-current="page">Giới thiệu</a>
+    <a href="projects.html">Dự án</a>
+    <a href="reflection.html">Tổng kết</a>
+    <a href="projects.html#library">Tài liệu</a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối">
+      <svg class="theme-switch-icon theme-switch-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
+      <svg class="theme-switch-icon theme-switch-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.7 8.7 0 0 1 8.6 3.8 8.8 8.8 0 1 0 20.2 15.4Z"/></svg>
+      <span class="sr-only">Chuyển đổi giao diện sáng và tối</span>
+    </button>
+  </nav>
+</header>
+<main id="main">
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Học để hiểu.<br><span class="title-accent">Làm để trưởng thành.</span></h1>
+    <p>Tập hợp hành trình thực hành công nghệ số, khai thác thông tin và ứng dụng trí tuệ nhân tạo trong học tập — từ những thao tác nền tảng đến các sản phẩm có thể sử dụng trong thực tế.</p>
+    <div class="actions">
+      <a class="button" href="projects.html">Khám phá dự án <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+      <a class="link" href="#about">Về tôi</a>
+    </div>
+  </div>
+  <img class="portrait" src="assets/avatar.png" width="1060" height="1060" alt="Chân dung Nguyễn Tuấn Huy trong bộ vest sẫm màu, đeo kính, chụp ngược sáng" fetchpriority="high">
+</section>
+
+<section class="about" id="about">
+  <h2>Một người học theo đuổi <span class="title-accent">tư duy thực hành.</span></h2>
+  <div class="about-text">
+    <p class="lead">Xin chào, tôi là <strong>Nguyễn Tuấn Huy</strong> — sinh viên ngành Kinh tế tại Trường Đại học Kinh tế, ĐHQGHN.</p>
+    <p>Portfolio này ghi lại quá trình tôi tiếp cận và ứng dụng công nghệ số trong học tập: tổ chức dữ liệu, tìm kiếm học thuật, thiết kế câu lệnh cho AI, cộng tác trực tuyến và sáng tạo nội dung số.</p>
+    <p>Tôi xem công nghệ là công cụ mở rộng năng lực cá nhân; giá trị cuối cùng vẫn đến từ khả năng đặt câu hỏi, kiểm chứng thông tin và chịu trách nhiệm với sản phẩm mình tạo ra.</p>
+  </div>
+  <dl class="profile">
+    <div><dt>Lớp học</dt><dd>QH-2026-E Kinh tế 7<span class="profile-subline">QHE 1</span></dd></div>
+    <div><dt>Học phần</dt><dd>Nhập môn Công nghệ số &amp; AI</dd></div>
+    <div><dt>Trọng tâm</dt><dd>Digital skills, AI literacy</dd></div>
+  </dl>
+</section>
+
+<section class="works">
+  <div class="works-intro">
+    <h2>Các dự án thực hành</h2>
+    <p>Sáu nhiệm vụ học phần, sản phẩm, quy trình và minh chứng.</p>
+    <a class="folder folder-big" href="projects.html" aria-label="Mở trang Dự án">
+      <span class="pages" aria-hidden="true">
+        <img src="assets/pages/bai-4.webp" width="480" height="480" alt="" loading="lazy">
+        <img src="assets/pages/bai-6.webp" width="480" height="480" alt="" loading="lazy">
+        <img src="assets/pages/bai-5.webp" width="480" height="480" alt="" loading="lazy">
+      </span>
+      <span class="folder-front"><b>Mở toàn bộ dự án</b><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+    </a>
+  </div>
+  <ol class="work-list">
+      <li><a href="projects.html#bai-1"><span class="num">1</span><span><b>Tổ chức tệp tin &amp; thư mục</b><small>File Explorer, Windows 11</small></span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></li>
+      <li><a href="projects.html#bai-2"><span class="num">2</span><span><b>Tìm kiếm &amp; đánh giá thông tin học thuật</b><small>Google Scholar, đánh giá nguồn</small></span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></li>
+      <li><a href="projects.html#bai-3"><span class="num">3</span><span><b>Viết Prompt hiệu quả cho tác vụ học tập</b><small>Thiết kế prompt, AI literacy</small></span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></li>
+      <li><a href="projects.html#bai-4"><span class="num">4</span><span><b>Hợp tác trực tuyến &amp; điều phối dự án</b><small>Trello, Discord, Google Workspace</small></span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></li>
+      <li><a href="projects.html#bai-5"><span class="num">5</span><span><b>Sáng tạo nội dung số với AI</b><small>Gemini, DALL·E 3, Canva AI</small></span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></li>
+      <li><a href="projects.html#bai-6"><span class="num">6</span><span><b>Sử dụng AI có trách nhiệm trong học tập</b><small>Liêm chính học thuật, kiểm chứng</small></span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></li>
+  </ol>
+</section>
+
+<section class="turn" aria-labelledby="turn-title">
+  <div class="turn-heading">
+    <p class="turn-kicker"><span></span> KHÉP LẠI MỘT CHẶNG ĐƯỜNG</p>
+    <h2 id="turn-title">Công nghệ thay đổi.<br><span class="title-accent">Trách nhiệm vẫn thuộc về người học.</span></h2>
+  </div>
+  <div class="turn-action-panel">
+    <p class="turn-action-label">NHÌN LẠI &amp; ĐI TIẾP</p>
+    <p class="turn-description">Những thách thức, cách xử lý, bài học và định hướng tiếp theo.</p>
+    <a class="button" href="reflection.html">Đọc tổng kết <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+  </div>
+</section>
+</main>
+<footer class="footer">
+  <p class="signoff" lang="en">Keep learning.<br><span class="title-accent">Keep building.</span></p>
+  <div class="footer-links">
+    <nav aria-label="Liên kết cuối trang">
+      <a href="index.html">Giới thiệu</a>
+      <a href="projects.html">Dự án</a>
+      <a href="reflection.html">Tổng kết</a>
+      <a href="portfolio-tong-hop.pdf" target="_blank" rel="noopener">Portfolio tổng hợp (PDF)</a>
+    </nav>
+    <a class="back-top" href="#top">Lên đầu trang</a>
+  </div>
+  <p class="legal">© 2026 Nguyễn Tuấn Huy. Trường Đại học Kinh tế, ĐHQGHN.</p>
+</footer>
+<script src="script.js?v=light-default-20261227" defer></script>
+</body>
+</html>

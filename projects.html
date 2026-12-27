@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dự án — Nguyễn Tuấn Huy</title>
+  <meta name="description" content="Sáu nhiệm vụ thực hành, sản phẩm và minh chứng trong Digital Portfolio của Nguyễn Tuấn Huy.">
+  <meta name="theme-color" content="#eaf1fb">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=th20261227">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=th20261227">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Archivo:wdth,wght@100..125,400..800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    try {
+      const root = document.documentElement;
+      root.classList.add("has-js");
+      const savedTheme = localStorage.getItem("digital-portfolio-theme-v2");
+      root.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        root.classList.add("page-entering");
+      }
+    } catch (_) { document.documentElement.dataset.theme = "light"; }
+  </script>
+  <link rel="stylesheet" href="styles.css?v=vietnamese-diacritic-spacing-20261227">
+</head>
+<body id="top">
+<a class="skip" href="#main">Chuyển đến nội dung</a>
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="Nguyễn Tuấn Huy - QHE 1, về trang chủ"><span class="brand-logo-frame"><img class="brand-logo" src="assets/logo.png" alt="" width="1058" height="750"></span><span>Nguyễn Tuấn Huy - QHE 1</span></a>
+  <nav aria-label="Điều hướng chính">
+    <a href="index.html">Giới thiệu</a>
+    <a href="projects.html" aria-current="page">Dự án</a>
+    <a href="reflection.html">Tổng kết</a>
+    <a href="projects.html#library">Tài liệu</a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối">
+      <svg class="theme-switch-icon theme-switch-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"></span></span>
+      <svg class="theme-switch-icon theme-switch-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.7 8.7 0 0 1 8.6 3.8 8.8 8.8 0 1 0 20.2 15.4Z"/></svg>
+      <span class="sr-only">Chuyển đổi giao diện sáng và tối</span>
+    </button>
+  </nav>
+</header>
+<main id="main">
+<section class="shelf" id="work">
+  <div class="page-head">
+    <h1>Thực hành <span class="title-accent">thành năng lực.</span></h1>
+    <p>Mỗi bài tập là một lát cắt của quá trình học — có mục tiêu, cách làm, sản phẩm và minh chứng đi kèm.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Lọc bài tập theo nhóm">
+    <button type="button" data-filter="all" aria-pressed="true">Tất cả</button>
+    <button type="button" data-filter="foundation" aria-pressed="false">Nền tảng số</button>
+    <button type="button" data-filter="research" aria-pressed="false">Nghiên cứu &amp; tư duy</button>
+    <button type="button" data-filter="creation" aria-pressed="false">Sáng tạo &amp; AI</button>
+  </div>
+  <p class="sr-only" id="filterStatus" role="status"></p>
+  <ul class="folders" id="projectGrid">
+    <li data-category="foundation"><a class="folder" href="#bai-1">
+      <span class="pages" aria-hidden="true"><img src="assets/pages/bai-1.webp" width="480" height="480" alt=""></span>
+      <span class="folder-front"><span class="num">Bài tập 1</span><b>Tổ chức tệp tin &amp; thư mục</b><small>File Explorer, Windows 11</small></span>
+    </a></li>
+    <li data-category="research"><a class="folder" href="#bai-2">
+      <span class="pages" aria-hidden="true"><img src="assets/pages/bai-2.webp" width="480" height="480" alt=""></span>
+      <span class="folder-front"><span class="num">Bài tập 2</span><b>Tìm kiếm &amp; đánh giá thông tin học thuật</b><small>Google Scholar, đánh giá nguồn</small></span>
+    </a></li>
+    <li data-category="research"><a class="folder" href="#bai-3">
+      <span class="pages" aria-hidden="true"><img src="assets/pages/bai-3.webp" width="480" height="480" alt=""></span>
+      <span class="folder-front"><span class="num">Bài tập 3</span><b>Viết Prompt hiệu quả cho tác vụ học tập</b><small>Thiết kế prompt, AI literacy</small></span>
+    </a></li>
+    <li data-category="foundation"><a class="folder" href="#bai-4">
+      <span class="pages" aria-hidden="true"><img src="assets/pages/bai-4.webp" width="480" height="480" alt=""></span>
+      <span class="folder-front"><span class="num">Bài tập 4</span><b>Hợp tác trực tuyến &amp; điều phối dự án</b><small>Trello, Discord, Google Workspace</small></span>
+    </a></li>
+    <li data-category="creation"><a class="folder" href="#bai-5">
+      <span class="pages" aria-hidden="true"><img src="assets/pages/bai-5.webp" width="480" height="480" alt=""></span>
+      <span class="folder-front"><span class="num">Bài tập 5</span><b>Sáng tạo nội dung số với AI</b><small>Gemini, DALL·E 3, Canva AI</small></span>
+    </a></li>
+    <li data-category="creation"><a class="folder" href="#bai-6">
+      <span class="pages" aria-hidden="true"><img src="assets/pages/bai-6.webp" width="480" height="480" alt=""></span>
+      <span class="folder-front"><span class="num">Bài tập 6</span><b>Sử dụng AI có trách nhiệm trong học tập</b><small>Liêm chính học thuật, kiểm chứng</small></span>
+    </a></li>
+  </ul>
+</section>
+
+<div class="reader">
+  <nav class="index" aria-label="Mục lục dự án">
+    <ol>
+      <li><a href="#bai-1"><span class="num">1</span>Tệp &amp; thư mục</a></li>
+      <li><a href="#bai-2"><span class="num">2</span>Tìm kiếm học thuật</a></li>
+      <li><a href="#bai-3"><span class="num">3</span>Viết prompt</a></li>
+      <li><a href="#bai-4"><span class="num">4</span>Hợp tác trực tuyến</a></li>
+      <li><a href="#bai-5"><span class="num">5</span>Nội dung số với AI</a></li>
+      <li><a href="#bai-6"><span class="num">6</span>AI có trách nhiệm</a></li>
+      <li><a href="#bai-7d"><span class="num">+</span>Dự án mở rộng</a></li>
+      <li><a href="#process"><span class="num"></span>Năng lực</a></li>
+      <li><a href="#library"><span class="num"></span>Tài liệu PDF</a></li>
+    </ol>
+  </nav>
+  <div class="chapters">
+<article class="chapter" id="bai-1">
+  <p class="tab">Bài tập 1</p>
+  <header>
+    <h2>Tổ chức tệp tin &amp; thư mục</h2>
+    <p class="lead">Thực hành quản lý tệp và thư mục trên Windows qua các thao tác tạo mới, đổi tên, sao chép, di chuyển, xóa và khôi phục.</p>
+    <a class="button" href="assets/bai-1-quan-ly-tep-thu-muc.pdf" target="_blank" rel="noopener">Mở PDF thực hành <small>9 trang</small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a>
+  </header>
+  <dl class="facts">
+    <div><dt>Mục tiêu</dt><dd>Tổ chức dữ liệu theo cấu trúc dễ hiểu; thực hiện đúng các thao tác quản lý tệp cơ bản và nhận biết sự khác nhau giữa xóa thông thường với xóa vĩnh viễn.</dd></div>
+    <div><dt>Quy trình thực hành</dt><dd>Mở File Explorer → chọn vị trí lưu trữ → tạo thư mục thực hành → tạo và đổi tên tệp → tạo thư mục con → sao chép và di chuyển tệp → xóa, khôi phục từ Recycle Bin.</dd></div>
+    <div><dt>Minh chứng hiện có</dt><dd>PDF 9 trang có ảnh minh họa các thao tác. Trang 2 có ảnh thư mục thực hành mang tên ThucHanh_NguyenTuanHuy; các trang 3–9 minh họa tạo/đổi tên, copy, move, delete và restore.</dd></div>
+  </dl>
+  <h3>Hồ sơ được tổ chức theo logic truy xuất</h3>
+  <div class="split">
+    <div class="tree">
+      <p class="tree-folder tree-folder-open">PORTFOLIO_NGUYEN_TUAN_HUY</p>
+      <ul>
+        <li class="tree-folder">01_GIOI_THIEU</li>
+        <li class="tree-folder tree-folder-open">02_BAI_TAP
+          <ul>
+            <li class="tree-folder">BT01_QUAN_LY_TEP</li>
+            <li class="tree-folder">BT02_TIM_KIEM_HOC_THUAT</li>
+            <li class="tree-folder">BT03_PROMPT</li>
+            <li class="tree-folder">BT04_HOP_TAC_TRUC_TUYEN</li>
+            <li class="tree-folder">BT05_SANG_TAO_AI</li>
+            <li class="tree-folder">BT06_AI_CO_TRACH_NHIEM</li>
+          </ul>
+        </li>
+        <li class="tree-folder">03_SAN_PHAM_GOC</li>
+        <li class="tree-folder">04_MINH_CHUNG</li>
+        <li class="tree-folder">05_BAO_CAO_TONG_KET</li>
+      </ul>
+    </div>
+    <div class="naming">
+      <h4>Quy tắc đặt tên tệp</h4>
+      <p><code>BT##_LOAI_TAI_LIEU_CHU_DE_v##_YYYYMMDD.ext</code></p>
+      <ul>
+        <li>Dùng số thứ tự hai chữ số để giữ thứ tự ổn định.</li>
+        <li>Không dấu, không khoảng trắng; dùng dấu gạch dưới để phân tách.</li>
+        <li>Ghi loại tài liệu và chủ đề để nhận diện nhanh.</li>
+        <li>Dùng v01, v02 cho phiên bản; không ghi đè bản đã duyệt.</li>
+        <li>Ngày theo định dạng YYYYMMDD để sắp xếp theo thời gian.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Cây thư mục ở trên là cấu trúc minh họa đề xuất cho bộ Portfolio; ảnh chụp thực tế nằm ngay bên dưới.</p>
+  <figure class="figure ">
+    <a href="assets/evidence/minh-chung-cau-truc-thu-muc.webp" data-zoom target="_blank" rel="noopener"><img src="assets/evidence/minh-chung-cau-truc-thu-muc.webp" width="1672" height="941" alt="Ảnh chụp File Explorer thể hiện cấu trúc thư mục Portfolio trên ổ D:" loading="lazy"><span class="zoom">Phóng to</span></a>
+    <figcaption><strong>Minh chứng thực tế 01.</strong> Ảnh chụp File Explorer tại thư mục PORTFOLIO_NGUYEN_TUAN_HUY trên ổ D:, thể hiện cách phân nhóm hồ sơ thành giới thiệu, sáu bài tập, sản phẩm gốc, minh chứng và báo cáo tổng kết. Các thư mục con được đặt tên không dấu, có số thứ tự để giữ thứ tự truy xuất.</figcaption>
+  </figure>
+</article>
+<article class="chapter" id="bai-2">
+  <p class="tab">Bài tập 2</p>
+  <header>
+    <h2>Tìm kiếm &amp; đánh giá thông tin học thuật</h2>
+    <p class="lead">Báo cáo nghiên cứu “Bất bình đẳng thu nhập và phân phối thu nhập lao động trong bối cảnh toàn cầu hóa”, phạm vi bằng chứng 1990–2024.</p>
+    <a class="button" href="assets/bai-2-tim-kiem-hoc-thuat.pdf" target="_blank" rel="noopener">Mở báo cáo PDF <small>5 trang</small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a>
+  </header>
+  <dl class="facts">
+    <div><dt>Câu hỏi nghiên cứu</dt><dd>Toàn cầu hóa và các chuyển dịch sản xuất liên quan có liên hệ thế nào với bất bình đẳng thu nhập trong nội bộ quốc gia và tỷ phần thu nhập của lao động?</dd></div>
+    <div><dt>Chiến lược tìm kiếm</dt><dd>Báo cáo nêu Google Scholar, trang tạp chí/nhà xuất bản, Crossref, Harvard University Press/JSTOR, ILO, OECD, IMF, WID và UNU-WIDER. Các cụm từ tìm kiếm gồm income inequality, global income distribution, labor share, globalization, top income shares và redistribution.</dd></div>
+    <div><dt>Đánh giá nguồn</dt><dd>Tổng hợp 14 tài liệu: 6 bài báo bình duyệt, 2 sách chuyên khảo, 4 báo cáo thể chế và 2 cơ sở dữ liệu mở. Tiêu chí gồm chuyên môn tác giả, uy tín xuất bản, minh bạch phương pháp, dấu vết học thuật và tính mới.</dd></div>
+  </dl>
+  <h3>Chiến lược tìm kiếm có thể kiểm chứng</h3>
+  <table class="ops">
+    <thead><tr><th scope="col">Toán tử</th><th scope="col">Mẫu truy vấn</th><th scope="col">Mục đích</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>site:</code></th><td><code>site:ilo.org "wage inequality"</code></td><td>Giới hạn kết quả trong tên miền tổ chức chuyên môn.</td></tr>
+      <tr><th scope="row"><code>filetype:</code></th><td><code>global income inequality filetype:pdf</code></td><td>Tìm báo cáo/tài liệu PDF có thể đọc toàn văn.</td></tr>
+      <tr><th scope="row"><code>intitle:</code></th><td><code>intitle:"labor share" globalization</code></td><td>Ưu tiên tài liệu có cụm chủ đề ngay trong tiêu đề.</td></tr>
+      <tr><th scope="row"><code>"..."</code></th><td><code>"income inequality" "globalization"</code></td><td>Tìm cụm từ chính xác, giảm kết quả lệch chủ đề.</td></tr>
+      <tr><th scope="row"><code>-</code></th><td><code>globalization inequality -opinion</code></td><td>Loại một nhóm kết quả ít phù hợp với mục tiêu học thuật.</td></tr>
+    </tbody>
+  </table>
+  <figure class="figure ">
+    <a href="assets/evidence/minh-chung-google-scholar-5-toan-tu.webp" data-zoom target="_blank" rel="noopener"><img src="assets/evidence/minh-chung-google-scholar-5-toan-tu.webp" width="1672" height="941" alt="Ảnh minh chứng chiến lược tìm kiếm trên Google Scholar với năm toán tử site, filetype, intitle, cụm từ chính xác và dấu trừ" loading="lazy"><span class="zoom">Phóng to</span></a>
+    <figcaption><strong>Minh chứng thực tế 02.</strong> Ảnh tổng hợp kết quả Google Scholar cho năm cách truy vấn: <code>site:</code>, <code>filetype:</code>, <code>intitle:</code>, dấu ngoặc kép và dấu trừ. Ảnh thể hiện ví dụ truy vấn, kết quả hiển thị tại thời điểm chụp và nhận xét về mục đích lọc thông tin.</figcaption>
+  </figure>
+  <p class="note">Ảnh chụp là minh chứng trực quan cho các ví dụ truy vấn. Khi cần tái lập kết quả, hãy chạy lại truy vấn vì số lượng và thứ tự tài liệu trên Google Scholar có thể thay đổi theo thời gian và tài khoản/khu vực tìm kiếm.</p>
+</article>
+<article class="chapter" id="bai-3">
+  <p class="tab">Bài tập 3</p>
+  <header>
+    <h2>Viết Prompt hiệu quả cho tác vụ học tập</h2>
+    <p class="lead">Thử nghiệm ba cấp độ prompt qua các tác vụ tóm tắt chính sách tiền tệ, giải thích độ co giãn của cầu theo giá (PED) và tạo câu hỏi ôn tập về cạnh tranh hoàn hảo.</p>
+    <a class="button" href="assets/bai-3-prompt-hieu-qua.pdf" target="_blank" rel="noopener">Mở báo cáo và ví dụ prompt <small>15 trang</small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a>
+  </header>
+  <dl class="facts">
+    <div><dt>Phương pháp cải tiến</dt><dd>Báo cáo mô tả prompt cơ bản, cải tiến và nâng cao; kết hợp vai trò, nhiệm vụ, bối cảnh, ràng buộc, định dạng đầu ra và đánh giá/tinh chỉnh.</dd></div>
+    <div><dt>Đánh giá đầu ra</dt><dd>Nên so sánh đầu ra quan sát được theo độ đầy đủ, phù hợp, khả năng kiểm chứng và lỗi còn lại; không suy diễn về suy nghĩ nội bộ của mô hình.</dd></div>
+  </dl>
+  <h3>Không chỉ hỏi AI — thiết kế yêu cầu</h3>
+  <div class="prompts">
+    <section>
+      <div><h4>Tóm tắt chính sách tiền tệ</h4><p class="bubble"><span>Prompt sơ khai</span>“Tóm tắt tài liệu này.”</p></div>
+      <dl><dt>Hướng cải tiến</dt><dd>Xác định đối tượng đọc, giới hạn độ dài, yêu cầu giữ chuỗi nhân quả giữa lãi suất, lạm phát và cung tiền; yêu cầu tách luận điểm, cơ chế và giới hạn.</dd><dt>Tiêu chí so sánh</dt><dd>Độ bao phủ luận điểm, tính chính xác quan hệ nhân quả, khả năng đối chiếu với tài liệu gốc.</dd></dl>
+    </section>
+    <section>
+      <div><h4>Giải thích độ co giãn PED</h4><p class="bubble"><span>Prompt sơ khai</span>“PED là gì?”</p></div>
+      <dl><dt>Hướng cải tiến</dt><dd>Yêu cầu định nghĩa, công thức, diễn giải trị tuyệt đối, ví dụ kinh tế gần gũi và một câu hỏi kiểm tra hiểu biết.</dd><dt>Tiêu chí so sánh</dt><dd>Dễ hiểu nhưng không sai khái niệm, ví dụ đúng, phân biệt co giãn/không co giãn.</dd></dl>
+    </section>
+    <section>
+      <div><h4>Câu hỏi ôn tập cạnh tranh hoàn hảo</h4><p class="bubble"><span>Prompt sơ khai</span>“Tạo câu hỏi trắc nghiệm về cạnh tranh hoàn hảo.”</p></div>
+      <dl><dt>Hướng cải tiến</dt><dd>Quy định số lượng, mức độ nhận thức, đáp án, giải thích và phân bố nội dung theo cấu trúc thị trường.</dd><dt>Tiêu chí so sánh</dt><dd>Độ phủ kiến thức, chất lượng phương án nhiễu, giải thích đáp án và khả năng tự kiểm tra.</dd></dl>
+    </section>
+  </div>
+</article>
+<article class="chapter" id="bai-4">
+  <p class="tab">Bài tập 4</p>
+  <header>
+    <h2>Hợp tác trực tuyến &amp; điều phối dự án</h2>
+    <p class="lead">Dự án nhóm Marketing Research nghiên cứu các yếu tố ảnh hưởng đến quyết định lựa chọn và mua trà sữa của sinh viên đại học, cỡ mẫu khảo sát n = 120.</p>
+    <a class="button" href="assets/bai-4-hop-tac-truc-tuyen.pdf" target="_blank" rel="noopener">Mở báo cáo dự án <small>6 trang</small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a>
+  </header>
+  <dl class="facts">
+    <div><dt>Vai trò cá nhân</dt><dd>Nguyễn Tuấn Huy đảm nhận vai trò Trưởng nhóm &amp; Điều phối dự án; khởi tạo không gian làm việc, thiết lập phân quyền, phân rã 11 đầu việc trên Trello, điều phối khảo sát và biên tập khung báo cáo.</dd></div>
+    <div><dt>Quy mô</dt><dd>Báo cáo ghi nhận nhóm 5 thành viên và 120 phản hồi khảo sát.</dd></div>
+    <div><dt>Minh chứng &amp; quyền riêng tư</dt><dd>Báo cáo PDF chứa ảnh minh chứng. Trước khi công khai, cần che email, mã định danh, dữ liệu cá nhân người tham gia và đường dẫn nội bộ chưa được phép chia sẻ.</dd></div>
+  </dl>
+  <h3>Một nhóm — một luồng công việc</h3>
+  <ol class="flow">
+    <li><b>Trello</b><span>Phân rã 11 đầu việc, checklist và theo dõi tiến độ.</span></li>
+    <li><b>Discord</b><span>Trao đổi, điều phối và cập nhật tình hình nhóm.</span></li>
+    <li><b>Drive</b><span>Lưu trữ tập trung, phân quyền và quản lý phiên bản.</span></li>
+    <li><b>Docs</b><span>Soạn thảo cộng tác và tổng hợp báo cáo.</span></li>
+  </ol>
+</article>
+<article class="chapter" id="bai-5">
+  <p class="tab">Bài tập 5</p>
+  <header>
+    <h2>Sáng tạo nội dung số với AI</h2>
+    <p class="lead">Infographic truyền thông “Tiêu dùng xanh và Kinh tế tuần hoàn trong giới trẻ Việt Nam”, thiết kế khổ dọc tỷ lệ 9:16, kích thước 1080 × 3200 px, 300 DPI.</p>
+    <a class="button" href="assets/bai-5-sang-tao-noi-dung-ai.pdf" target="_blank" rel="noopener">Mở báo cáo sáng tạo <small>8 trang</small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a>
+  </header>
+  <div class="split showcase" id="showcase">
+  <figure class="figure ">
+    <a href="assets/generated/infographic-page6.png" data-zoom target="_blank" rel="noopener"><img src="assets/generated/infographic-page6.png" width="993" height="1404" alt="Infographic Tiêu dùng xanh và Kinh tế tuần hoàn trong giới trẻ Việt Nam, phiên bản hoàn chỉnh v2" loading="lazy"><span class="zoom">Phóng to</span></a>
+    <figcaption>Infographic v2, bản hoàn chỉnh — trích từ Hình 6, trang 6 của báo cáo gốc.</figcaption>
+  </figure>
+  <div><dl class="facts">
+    <div><dt>Ý tưởng sản phẩm</dt><dd>Hệ thống hóa thông tin về tiêu dùng xanh, trực quan hóa lợi ích kinh tế cá nhân và đề xuất bốn hành động sinh viên có thể áp dụng trong đời sống học đường.</dd></div>
+    <div><dt>Hệ sinh thái công cụ</dt><dd>Google Gemini hỗ trợ dàn ý và ý tưởng; DALL·E 3 tạo hình minh họa; Canva AI hỗ trợ bố cục và tách nền.</dd></div>
+    <div><dt>Kiểm soát chất lượng</dt><dd>Báo cáo mô tả việc tự tra cứu và biên tập lại số liệu, dựng lại lưới, font chữ và biểu đồ.</dd></div>
+  </dl>
+  <p class="note"><strong>Lưu ý về dữ liệu:</strong> Các con số hiển thị trên infographic (82%, 73%, 3,2 triệu tấn và mức tiết kiệm ước tính) cần được đối chiếu với nguồn gốc cụ thể trước khi sử dụng như dữ kiện học thuật. Trang này không tự xác nhận độc lập các số liệu đó.</p>
+  </div></div>
+</article>
+<article class="chapter" id="bai-6">
+  <p class="tab">Bài tập 6</p>
+  <header>
+    <h2>Sử dụng AI có trách nhiệm trong học tập</h2>
+    <p class="lead">Thực nghiệm sử dụng AI hỗ trợ xây dựng tiểu luận Triết học Mác – Lênin về vai trò của con người trong sự phát triển lực lượng sản xuất.</p>
+    <a class="button" href="assets/bai-6-ai-co-trach-nhiem.pdf" target="_blank" rel="noopener">Mở báo cáo trách nhiệm AI <small>7 trang</small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a>
+  </header>
+  <dl class="facts">
+    <div><dt>Phạm vi sử dụng AI</dt><dd>ChatGPT hỗ trợ định hướng nghiên cứu, xây dựng cấu trúc, giải thích khái niệm và rà soát lập luận. Người học chủ động lựa chọn tài liệu, kiểm chứng thông tin, đánh giá và hoàn thiện nội dung.</dd></div>
+    <div><dt>Minh bạch &amp; kiểm chứng</dt><dd>Báo cáo phân tích liêm chính học thuật, quyền sở hữu trí tuệ, kiểm chứng, phụ thuộc AI và xây dựng 7 nguyên tắc cá nhân.</dd></div>
+    <div><dt>Nguyên tắc cá nhân</dt><dd>Sử dụng AI như công cụ hỗ trợ; không giao phó tư duy; kiểm chứng dữ liệu và trích dẫn; minh bạch mức độ hỗ trợ; tôn trọng quyền sở hữu trí tuệ; bảo vệ dữ liệu; chịu trách nhiệm cuối cùng về sản phẩm.</dd></div>
+  </dl>
+  <h3>Nguyên tắc đi cùng biện pháp kiểm soát</h3>
+  <table class="risks">
+    <thead><tr><th scope="col">Rủi ro</th><th scope="col">Biện pháp kiểm soát</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Thông tin sai / nguồn giả</th><td>Đối chiếu DOI, trang xuất bản, tài liệu gốc; không trích dẫn nguồn chưa xác minh.</td></tr>
+      <tr><th scope="row">Vi phạm liêm chính</th><td>Khai báo mức độ AI hỗ trợ; tự viết, tự lập luận và chịu trách nhiệm với bản cuối.</td></tr>
+      <tr><th scope="row">Rò rỉ dữ liệu</th><td>Không đưa dữ liệu cá nhân, bài làm nội bộ hoặc thông tin nhạy cảm vào công cụ không được phép.</td></tr>
+      <tr><th scope="row">Bản quyền / nội dung phái sinh</th><td>Kiểm tra quyền sử dụng, ghi nguồn và biên tập có đóng góp thực chất.</td></tr>
+      <tr><th scope="row">Thiên lệch / thiếu ngữ cảnh</th><td>So sánh nhiều nguồn, kiểm tra giả định và nêu giới hạn của kết luận.</td></tr>
+      <tr><th scope="row">Phụ thuộc công cụ</th><td>Dùng AI để hỗ trợ; tự giải thích được kết quả và có thể hoàn thành phần cốt lõi không cần AI.</td></tr>
+    </tbody>
+  </table>
+  <figure class="figure narrow">
+    <a href="assets/generated/infographic-ai-trach-nhiem.webp" data-zoom target="_blank" rel="noopener"><img src="assets/generated/infographic-ai-trach-nhiem.webp" width="1090" height="1200" alt="Infographic Sử dụng AI có trách nhiệm trong học thuật với năm nguyên tắc: xác định mục tiêu, kiểm chứng thông tin, tôn trọng bản quyền, minh bạch sử dụng, chịu trách nhiệm" loading="lazy"><span class="zoom">Phóng to</span></a>
+    <figcaption>Infographic về sử dụng AI có trách nhiệm trong học thuật — trích từ trang 6 của báo cáo.</figcaption>
+  </figure>
+</article>
+<article class="chapter" id="bai-7d">
+  <p class="tab">Dự án mở rộng</p>
+  <header>
+    <h2>Club Welcome Automation</h2>
+    <p class="lead">Bản cấu hình quy trình gửi email chào mừng bằng Google Forms, Sheets, Zapier và Gmail.</p>
+    <a class="button" href="assets/du-an-mo-rong-automation-7d.pdf" target="_blank" rel="noopener">Mở báo cáo <small>9 trang</small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a>
+  </header>
+  <p class="note">Báo cáo còn yêu cầu xác minh Test step và trạng thái Publish/Turn on; chưa coi đây là hệ thống đang vận hành.</p>
+</article>
+
+<section class="chapter" id="process">
+  <h2>Từ thao tác nhỏ đến hệ thống làm việc</h2>
+  <dl class="abilities">
+    <div><dt>Tổ chức thông tin</dt><dd>Thiết kế cấu trúc lưu trữ, quy tắc đặt tên và duy trì khả năng truy xuất tài liệu.</dd></div>
+    <div><dt>Tư duy nghiên cứu</dt><dd>Xác định câu hỏi, tìm nguồn, đánh giá độ tin cậy và phân biệt tương quan với nhân quả.</dd></div>
+    <div><dt>Giao tiếp với AI</dt><dd>Thiết kế prompt theo vai trò, nhiệm vụ, ngữ cảnh, ràng buộc và định dạng đầu ra.</dd></div>
+    <div><dt>Cộng tác &amp; điều phối</dt><dd>Phân rã công việc, quản lý tiến độ, phối hợp nhóm và lưu vết quá trình.</dd></div>
+    <div><dt>Sáng tạo nội dung số</dt><dd>Kết hợp công cụ tạo văn bản, hình ảnh và thiết kế; kiểm soát chất lượng đầu ra.</dd></div>
+    <div><dt>Trách nhiệm số</dt><dd>Minh bạch việc dùng AI, kiểm chứng thông tin và giữ vai trò chủ động của người học.</dd></div>
+  </dl>
+</section>
+
+<section class="chapter" id="library">
+  <h2>Mọi quá trình đều có dấu vết</h2>
+  <p class="lead">Các báo cáo và sản phẩm được lưu theo từng chủ đề, giúp người xem lần theo quá trình từ thực hành đến kết quả.</p>
+  <ul class="library">
+    <li><a href="portfolio-tong-hop.pdf" target="_blank" rel="noopener"><span><b>Portfolio tổng hợp</b><small>Bản lưu trữ tổng quan: giới thiệu, sáu dự án, infographic và tự đánh giá</small></span><span class="size">PDF, 4 trang, 0,7 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
+    <li><a href="assets/bai-1-quan-ly-tep-thu-muc.pdf" target="_blank" rel="noopener"><span><b>Bài 1 — Quản lý tệp tin &amp; thư mục</b><small>Hướng dẫn thực hành 12 thao tác trên Windows 11, kèm ảnh minh họa</small></span><span class="size">PDF, 9 trang, 0,4 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
+    <li><a href="assets/bai-2-tim-kiem-hoc-thuat.pdf" target="_blank" rel="noopener"><span><b>Bài 2 — Tìm kiếm &amp; đánh giá thông tin</b><small>Bất bình đẳng thu nhập và phân phối thu nhập lao động</small></span><span class="size">PDF, 5 trang, 0,5 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
+    <li><a href="assets/bai-3-prompt-hieu-qua.pdf" target="_blank" rel="noopener"><span><b>Bài 3 — Viết Prompt hiệu quả</b><small>Ba tác vụ học tập và so sánh kết quả</small></span><span class="size">PDF, 15 trang, 3,5 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
+    <li><a href="assets/bai-4-hop-tac-truc-tuyen.pdf" target="_blank" rel="noopener"><span><b>Bài 4 — Hợp tác trực tuyến</b><small>Dự án nghiên cứu hành vi khách hàng</small></span><span class="size">PDF, 6 trang, 1,6 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
+    <li><a href="assets/bai-5-sang-tao-noi-dung-ai.pdf" target="_blank" rel="noopener"><span><b>Bài 5 — Sáng tạo nội dung số</b><small>Infographic tiêu dùng xanh và kinh tế tuần hoàn</small></span><span class="size">PDF, 8 trang, 1,5 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
+    <li><a href="assets/bai-6-ai-co-trach-nhiem.pdf" target="_blank" rel="noopener"><span><b>Bài 6 — Sử dụng AI có trách nhiệm</b><small>Báo cáo thực nghiệm và nguyên tắc cá nhân</small></span><span class="size">PDF, 7 trang, 0,6 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
+    <li><a href="assets/du-an-mo-rong-automation-7d.pdf" target="_blank" rel="noopener"><span><b>Dự án mở rộng — Club Welcome Automation</b><small>Quy trình email chào mừng với Google Forms, Sheets, Zapier và Gmail</small></span><span class="size">PDF, 9 trang, 1,0 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
+  </ul>
+</section>
+  </div>
+</div>
+
+<section class="turn philosophy">
+  <h2>Biến công cụ <span class="title-accent">thành năng lực.</span></h2>
+  <div>
+    <p>Một quy trình học tập tốt không dừng ở việc hoàn thành nhiệm vụ. Tôi bắt đầu bằng cách tổ chức thông tin, tiếp tục bằng tư duy phản biện và kết thúc bằng việc tạo ra sản phẩm có thể kiểm chứng — với trách nhiệm của người học ở mọi bước.</p>
+    <ol>
+      <li>Sắp xếp để làm chủ thông tin.</li>
+      <li>Đặt câu hỏi và kiểm chứng.</li>
+      <li>Tạo sản phẩm có trách nhiệm.</li>
+    </ol>
+    <a class="button" href="reflection.html">Đọc tổng kết <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+  </div>
+</section>
+</main>
+<footer class="footer">
+  <p class="signoff" lang="en">Keep learning.<br><span class="title-accent">Keep building.</span></p>
+  <div class="footer-links">
+    <nav aria-label="Liên kết cuối trang">
+      <a href="index.html">Giới thiệu</a>
+      <a href="projects.html">Dự án</a>
+      <a href="reflection.html">Tổng kết</a>
+      <a href="portfolio-tong-hop.pdf" target="_blank" rel="noopener">Portfolio tổng hợp (PDF)</a>
+    </nav>
+    <a class="back-top" href="#top">Lên đầu trang</a>
+  </div>
+  <p class="legal">© 2026 Nguyễn Tuấn Huy. Trường Đại học Kinh tế, ĐHQGHN.</p>
+</footer>
+<dialog class="lightbox" id="lightbox" aria-label="Ảnh phóng to">
+  <button type="button" class="lightbox-close" autofocus>Đóng</button>
+  <div class="lightbox-scroll"><img alt=""></div>
+</dialog>
+<script src="script.js?v=light-default-20261227" defer></script>
+</body>
+</html>

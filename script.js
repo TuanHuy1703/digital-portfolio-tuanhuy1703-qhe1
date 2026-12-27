@@ -1,3 +1,5 @@
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 /* ---------- Persistent light / dark appearance ---------- */
 (() => {
   const root = document.documentElement;
@@ -84,7 +86,6 @@
 
 /* The pages work without JavaScript; this file adds filtering, the image
    viewer and the "you are here" marker in the projects index. */
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 /* ---------- Project filter ---------- */
 (() => {
@@ -161,7 +162,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (!from.width || !to.width) return "scale(.96)";
     return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
   };
-  const timing = (duration) => ({ duration, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" });
+  const timing = (duration) => ({ duration, easing: "cubic-bezier(.22,1,.36,1)", fill: "both" });
   const canAnimate = () => !reduceMotion.matches && typeof image.animate === "function";
   const reset = () => {
     [dialog, image].forEach((element) => {
@@ -236,38 +237,91 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   else window.addEventListener("load", settleTarget, { once: true });
 })();
 
-/* ---------- Material Liquid Glass: pointer-driven specular highlight ----------
-   The effect is purely decorative. Touch and reduced-motion users get the
-   same glass surfaces without pointer tracking. */
+/* ---------- Material Liquid Glass: inertia-driven specular highlight ----------
+   The specular light glides toward the pointer with frame-rate-independent
+   smoothing and fades out organically on leave. Touch and reduced-motion users
+   get the same glass surfaces without pointer tracking. */
 (() => {
   if (reduceMotion.matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const surfaces = document.querySelectorAll(
-    ".topbar nav a, .hero-copy, .work-list a, .turn, .folder-front, .filters button, .chapter, .tree, .figure a, .library a, .case .lesson, .reflect-lead-card, .turn-action-panel, .button, .theme-toggle, .index a, .back-top, .footer-links a, .profile > div"
+    ".hero-copy, .work-list a, .turn, .folder-front, .filters button, .chapter, .tree, .figure a, .library a, .case .lesson, .reflect-lead-card, .turn-action-panel, .button, .theme-toggle"
   );
   surfaces.forEach((surface) => {
+    let box = null;
     let frame = 0;
-    surface.addEventListener("pointermove", (event) => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const rect = surface.getBoundingClientRect();
-        const x = ((event.clientX - rect.left) / rect.width) * 100;
-        const y = ((event.clientY - rect.top) / rect.height) * 100;
-        surface.style.setProperty("--liquid-x", `${Math.max(0, Math.min(100, x))}%`);
-        surface.style.setProperty("--liquid-y", `${Math.max(0, Math.min(100, y))}%`);
-        frame = 0;
-      });
+    let last = 0;
+    let x = 50, y = 20, alpha = 0;
+    let targetX = 50, targetY = 20, targetAlpha = 0;
+
+    const measure = () => {
+      const rect = surface.getBoundingClientRect();
+      box = { left: rect.left + window.scrollX, top: rect.top + window.scrollY, width: Math.max(1, rect.width), height: Math.max(1, rect.height) };
+    };
+
+    const tick = (now) => {
+      const dt = Math.min(now - last, 50);
+      const posEase = 1 - Math.exp(-dt / 75);
+      const alphaEase = 1 - Math.exp(-dt / 95);
+      last = now;
+      x += (targetX - x) * posEase;
+      y += (targetY - y) * posEase;
+      alpha += (targetAlpha - alpha) * alphaEase;
+
+      surface.style.setProperty("--liquid-x", `${x.toFixed(2)}%`);
+      surface.style.setProperty("--liquid-y", `${y.toFixed(2)}%`);
+      surface.style.setProperty("--liquid-alpha", alpha.toFixed(3));
+
+      const posDelta = Math.abs(targetX - x) + Math.abs(targetY - y);
+      const alphaDelta = Math.abs(targetAlpha - alpha);
+      if (posDelta > 0.08 || alphaDelta > 0.005) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      x = targetX; y = targetY; alpha = targetAlpha;
+      frame = 0;
+      if (alpha <= 0.005) {
+        surface.style.setProperty("--liquid-alpha", "0");
+      }
+    };
+
+    const start = () => {
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    surface.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "touch") return;
+      measure();
+      const nx = Math.max(0, Math.min(100, ((event.pageX - box.left) / box.width) * 100));
+      const ny = Math.max(0, Math.min(100, ((event.pageY - box.top) / box.height) * 100));
+      if (alpha < 0.02) { x = nx; y = ny; }
+      targetX = nx; targetY = ny; targetAlpha = 1;
+      start();
     }, { passive: true });
+
+    surface.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch") return;
+      if (!box) measure();
+      targetX = Math.max(0, Math.min(100, ((event.pageX - box.left) / box.width) * 100));
+      targetY = Math.max(0, Math.min(100, ((event.pageY - box.top) / box.height) * 100));
+      targetAlpha = 1;
+      start();
+    }, { passive: true });
+
     surface.addEventListener("pointerleave", () => {
-      surface.style.removeProperty("--liquid-x");
-      surface.style.removeProperty("--liquid-y");
+      box = null;
+      targetAlpha = 0;
+      start();
     }, { passive: true });
   });
 })();
 
 
 /* ---------- Scroll-driven reveal and subtle page depth ----------
-   Content enters once as it reaches the viewport. No layout dimensions change,
-   so this does not cause jumps; reduced-motion users see everything immediately. */
+   Below-the-fold content enters once as it reaches the viewport. Above-the-fold
+   elements stay visible immediately so they never double-fade with page-entering. */
 (() => {
   if (reduceMotion.matches || !("IntersectionObserver" in window)) return;
 
@@ -282,8 +336,9 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     ".reflect-overline", ".reflect-intro-grid > *", ".reflect-note", ".case-table-head",
     ".case", ".next", ".turn-action-panel", ".footer-links"
   ];
+  const viewportCutoff = window.innerHeight * 0.88;
   const targets = [...document.querySelectorAll(selectors.join(","))]
-    .filter((element) => !element.closest("[hidden]"));
+    .filter((element) => !element.closest("[hidden]") && element.getBoundingClientRect().top >= viewportCutoff);
   if (!targets.length) return;
 
   const observer = new IntersectionObserver((entries, currentObserver) => {
@@ -297,14 +352,14 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       window.setTimeout(() => {
         element.classList.remove("scroll-in", "scroll-in-visible");
         element.style.removeProperty("--scroll-in-delay");
-      }, 1050);
+      }, 950);
     });
-  }, { root: null, rootMargin: "0px 0px -7% 0px", threshold: 0.12 });
+  }, { root: null, rootMargin: "0px 0px -6% 0px", threshold: 0.08 });
 
   targets.forEach((element) => {
     const siblings = element.parentElement ? [...element.parentElement.children] : [];
     const siblingIndex = Math.max(0, siblings.indexOf(element));
-    const delay = Math.min((siblingIndex % 5) * 55, 220);
+    const delay = Math.min((siblingIndex % 5) * 50, 220);
     element.style.setProperty("--scroll-in-delay", `${delay}ms`);
     element.classList.add("scroll-in");
     observer.observe(element);
@@ -348,7 +403,6 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const nav = document.querySelector('.topbar nav');
   const brand = document.querySelector('.topbar .brand[href]');
   const navLinks = nav ? [...nav.querySelectorAll(':scope > a[href]')] : [];
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let navigationPending = false;
 
   // Hosts may serve projects.html as /projects, so compare pages, not spellings.
@@ -502,7 +556,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     root.classList.remove('page-entering');
     root.classList.add('page-leaving');
-    const delay = reduceMotion.matches ? 0 : (isNavControl ? 430 : 340);
+    const delay = reduceMotion.matches ? 0 : (isNavControl ? 300 : 270);
     window.setTimeout(() => window.location.assign(destination.href), delay);
   });
 })();

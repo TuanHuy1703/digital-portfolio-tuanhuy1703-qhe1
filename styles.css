@@ -305,22 +305,22 @@ html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 @media(prefers-reduced-motion:no-preference){
   /* Explicit sequential transitions replace cross-document snapshot blending. */
   html.page-entering main,html.page-entering .footer{
-    animation:portfolio-page-enter .46s cubic-bezier(.2,.8,.2,1) both;
+    animation:portfolio-page-enter .52s var(--motion-ease,cubic-bezier(.22,1,.36,1)) both;
   }
-  html.page-entering .footer{animation-delay:.035s}
+  html.page-entering .footer{animation-delay:.04s}
   html.page-leaving main,html.page-leaving .footer{
-    animation:portfolio-page-exit .34s cubic-bezier(.4,0,1,1) both;
+    animation:portfolio-page-exit .28s var(--motion-exit,cubic-bezier(.4,0,.2,1)) both;
     pointer-events:none;
   }
   html.page-leaving .topbar{pointer-events:none}
 }
 @keyframes portfolio-page-enter{
-  from{opacity:0;transform:translate3d(0,10px,0)}
+  from{opacity:0;transform:translate3d(0,12px,0)}
   to{opacity:1;transform:translate3d(0,0,0)}
 }
 @keyframes portfolio-page-exit{
-  from{opacity:1;transform:translate3d(0,0,0)}
-  to{opacity:0;transform:translate3d(0,-8px,0)}
+  from{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  to{opacity:0;transform:translate3d(0,-6px,0) scale(.996)}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -1657,16 +1657,17 @@ html[data-theme="dark"] .case .lesson{
   html[data-theme="dark"] .profile > div:hover{color:#eaf5ff}
 }
 
-/* Scroll reveal: opacity + a short vertical offset only; no layout dimensions change. */
+/* Scroll reveal: pure compositor opacity + translate3d + subtle scale; no blur filter jank. */
 @media (prefers-reduced-motion:no-preference){
   .scroll-in{
-    opacity:0;transform:translate3d(0,20px,0);filter:blur(2px);
-    transition:opacity .68s cubic-bezier(.2,.78,.2,1),transform .68s cubic-bezier(.2,.78,.2,1),filter .68s ease;
-    transition-delay:var(--scroll-in-delay,0ms);will-change:opacity,transform,filter;
+    opacity:0;transform:translate3d(0,18px,0) scale(.992);
+    transition:opacity var(--motion-slow,.62s) var(--motion-ease,cubic-bezier(.22,1,.36,1)),
+               transform var(--motion-slow,.62s) var(--motion-ease,cubic-bezier(.22,1,.36,1));
+    transition-delay:var(--scroll-in-delay,0ms);will-change:opacity,transform;
   }
-  .scroll-in.scroll-in-visible{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
-  html.is-scrolled .topbar{box-shadow:0 9px 28px rgba(7,24,44,.08)}
-  html[data-theme="dark"].is-scrolled .topbar{box-shadow:0 10px 30px rgba(0,0,0,.2)}
+  .scroll-in.scroll-in-visible{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  html.is-scrolled .topbar{box-shadow:0 12px 32px rgba(15,44,82,.11),inset 0 1px 0 rgba(255,255,255,.98)}
+  html[data-theme="dark"].is-scrolled .topbar{box-shadow:0 12px 32px rgba(0,0,0,.3),inset 0 1px 0 rgba(205,232,255,.16)}
 }
 @media (prefers-reduced-motion:reduce){
   .scroll-in,.scroll-in.scroll-in-visible{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
@@ -1891,3 +1892,291 @@ html[data-theme="dark"] .scroll-progress{background:linear-gradient(90deg,#3f8fd
   to{clip-path:circle(var(--reveal-r,150vmax) at var(--reveal-x,100%) var(--reveal-y,0))}
 }
 @media print{.scroll-progress{display:none}}
+
+
+/* ================================================================
+   PREMIUM SMOOTH MOTION + DYNAMIC LIQUID GLASS OPTIMIZATION
+   - Synchronized motion curves & durations across all components
+   - GPU-friendly blur hierarchy (no nested backdrop-filter stacks)
+   - Inertia-driven pointer specular reflection (--liquid-alpha)
+   - Full light/dark parity and prefers-reduced-motion support
+   ================================================================ */
+:root{
+  --motion-ease:cubic-bezier(.22,1,.36,1);
+  --motion-exit:cubic-bezier(.4,0,.2,1);
+  --motion-spring:cubic-bezier(.32,1.24,.54,1);
+  --motion-fast:.22s;
+  --motion-base:.38s;
+  --motion-slow:.62s;
+  --ease:var(--motion-ease);
+  --liquid-ease:var(--motion-ease);
+  --glass-blur-nav:18px;
+  --glass-blur-card:16px;
+  --glass-blur-pill:12px;
+  --glass-rim-light:inset 0 1px 0 rgba(255,255,255,.94),inset 0 -1px 0 rgba(78,136,198,.14);
+  --glass-rim-dark:inset 0 1px 0 rgba(205,232,255,.16),inset 0 -1px 0 rgba(4,14,26,.36);
+}
+
+/* Eliminate heavy full-screen CSS blur filters on fixed ambient orbs;
+   soft multi-stop radial gradients give the same blue atmosphere at zero GPU cost. */
+body::before,body::after{
+  filter:none!important;
+  width:34rem;
+  height:34rem;
+}
+body::before{
+  top:6%;left:-11rem;
+  background:radial-gradient(circle,rgba(82,158,236,.24) 0%,rgba(82,158,236,.09) 42%,rgba(82,158,236,0) 72%);
+  opacity:.85;
+}
+body::after{
+  right:-12rem;bottom:4%;
+  background:radial-gradient(circle,rgba(128,136,242,.2) 0%,rgba(128,136,242,.07) 44%,rgba(128,136,242,0) 72%);
+  opacity:.8;
+}
+html[data-theme="dark"] body::before{
+  background:radial-gradient(circle,rgba(45,114,180,.22) 0%,rgba(45,114,180,.06) 45%,rgba(45,114,180,0) 72%);
+  opacity:.72;
+}
+html[data-theme="dark"] body::after{
+  background:radial-gradient(circle,rgba(78,76,154,.18) 0%,rgba(78,76,154,.05) 45%,rgba(78,76,154,0) 72%);
+  opacity:.65;
+}
+
+/* Balanced single-pass backdrop-filter hierarchy:
+   Remove nested blur on full-bleed parent sheets (.reader, .cases, .about, .footer)
+   so inner Liquid Glass cards composite smoothly in one GPU pass. */
+.reader{
+  background:linear-gradient(180deg,rgba(244,249,255,.78),rgba(238,246,255,.68));
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.cases{
+  background:linear-gradient(180deg,rgba(244,249,255,.8),rgba(237,246,255,.7));
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.about,.footer{
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+html[data-theme="dark"] .reader{
+  background:linear-gradient(180deg,rgba(8,21,36,.86),rgba(7,19,33,.82));
+}
+html[data-theme="dark"] .cases{
+  background:linear-gradient(180deg,rgba(8,22,38,.86),rgba(7,20,35,.82));
+}
+
+/* Crisp, responsive Liquid Glass blur on floating surfaces */
+.topbar{
+  -webkit-backdrop-filter:blur(var(--glass-blur-nav)) saturate(175%);
+  backdrop-filter:blur(var(--glass-blur-nav)) saturate(175%);
+  transition:background-color var(--motion-base) var(--motion-ease),
+             box-shadow var(--motion-base) var(--motion-ease),
+             border-color var(--motion-base) var(--motion-ease);
+}
+html.is-scrolled .topbar{
+  background:linear-gradient(115deg,rgba(255,255,255,.84),rgba(237,246,255,.7) 50%,rgba(255,255,255,.8));
+  border-bottom-color:rgba(255,255,255,.92);
+}
+html[data-theme="dark"].is-scrolled .topbar{
+  background:rgba(7,19,33,.86);
+  border-bottom-color:rgba(165,204,240,.22);
+}
+
+.hero-copy,.turn,.turn-action-panel,.folder-front,.chapter,.reflect-lead-card,.case .lesson{
+  -webkit-backdrop-filter:blur(var(--glass-blur-card)) saturate(165%);
+  backdrop-filter:blur(var(--glass-blur-card)) saturate(165%);
+  box-shadow:0 20px 54px rgba(27,68,116,.11),0 4px 16px rgba(40,94,154,.05),var(--glass-rim-light);
+}
+.work-list a,.library a,.filters button,.tree,.bubble,.topbar nav > .nav-pill-indicator,.theme-toggle{
+  -webkit-backdrop-filter:blur(var(--glass-blur-pill)) saturate(160%);
+  backdrop-filter:blur(var(--glass-blur-pill)) saturate(160%);
+}
+.button{
+  -webkit-backdrop-filter:blur(10px) saturate(145%);
+  backdrop-filter:blur(10px) saturate(145%);
+}
+
+html[data-theme="dark"] .hero-copy,
+html[data-theme="dark"] .turn,
+html[data-theme="dark"] .turn-action-panel,
+html[data-theme="dark"] .folder-front,
+html[data-theme="dark"] .chapter,
+html[data-theme="dark"] .reflect-lead-card,
+html[data-theme="dark"] .case .lesson{
+  box-shadow:0 20px 52px rgba(0,0,0,.26),0 4px 16px rgba(0,0,0,.14),var(--glass-rim-dark);
+}
+
+/* Dynamic pointer-reactive specular highlight with smooth inertia fade (--liquid-alpha).
+   Prevents abrupt snapping when the pointer enters or leaves a glass surface. */
+.hero-copy::before,.chapter::before,.turn::before,.case .lesson::before,.folder-front::before,.tree::before{
+  background:radial-gradient(400px circle at var(--liquid-x,50%) var(--liquid-y,12%),rgba(255,255,255,.68),rgba(196,227,255,.18) 38%,transparent 72%);
+  opacity:calc(.26 + var(--liquid-alpha,0) * .62);
+  transition:opacity var(--motion-base) var(--motion-ease);
+}
+.work-list a::before,.library a::before,.figure a::before,.filters button::before{
+  background:radial-gradient(280px circle at var(--liquid-x,50%) var(--liquid-y,50%),rgba(255,255,255,.72),rgba(198,228,255,.16) 42%,transparent 72%);
+  opacity:calc(.18 + var(--liquid-alpha,0) * .72);
+  transition:opacity var(--motion-fast) var(--motion-ease);
+}
+.turn-action-panel::after{
+  background:radial-gradient(340px circle at var(--liquid-x,50%) var(--liquid-y,50%),rgba(255,255,255,.34),rgba(186,221,255,.1) 44%,transparent 72%);
+  opacity:var(--liquid-alpha,0);
+  transition:opacity var(--motion-base) var(--motion-ease);
+}
+.button::after,.theme-toggle::after{
+  background:radial-gradient(200px circle at var(--liquid-x,50%) var(--liquid-y,50%),rgba(255,255,255,.34),rgba(255,255,255,.08) 45%,transparent 72%);
+  opacity:var(--liquid-alpha,0);
+  transition:opacity var(--motion-fast) var(--motion-ease);
+}
+
+html[data-theme="dark"] .hero-copy::before,
+html[data-theme="dark"] .chapter::before,
+html[data-theme="dark"] .turn::before,
+html[data-theme="dark"] .case .lesson::before,
+html[data-theme="dark"] .folder-front::before,
+html[data-theme="dark"] .tree::before{
+  background:radial-gradient(400px circle at var(--liquid-x,50%) var(--liquid-y,12%),rgba(146,198,244,.22),rgba(86,144,200,.08) 42%,transparent 74%);
+  opacity:calc(.14 + var(--liquid-alpha,0) * .48);
+}
+html[data-theme="dark"] .work-list a::before,
+html[data-theme="dark"] .library a::before,
+html[data-theme="dark"] .figure a::before,
+html[data-theme="dark"] .filters button::before{
+  background:radial-gradient(280px circle at var(--liquid-x,50%) var(--liquid-y,50%),rgba(140,194,242,.22),rgba(86,144,200,.06) 44%,transparent 74%);
+  opacity:calc(.1 + var(--liquid-alpha,0) * .52);
+}
+html[data-theme="dark"] .turn-action-panel::after,
+html[data-theme="dark"] .button::after,
+html[data-theme="dark"] .theme-toggle::after{
+  background:radial-gradient(220px circle at var(--liquid-x,50%) var(--liquid-y,50%),rgba(154,206,250,.24),transparent 72%);
+  opacity:var(--liquid-alpha,0);
+}
+
+/* Synchronized spring & smooth easing across navigation, buttons, cards & icons */
+.topbar nav > .nav-pill-indicator.is-ready{
+  transition:
+    transform .44s var(--motion-spring),
+    width .44s var(--motion-spring),
+    height .44s var(--motion-spring),
+    opacity .16s ease;
+}
+.theme-switch-thumb{
+  transition:transform .34s var(--motion-spring),background var(--motion-fast) ease,box-shadow var(--motion-fast) ease;
+}
+.icon{
+  transition:transform var(--motion-base) var(--motion-ease);
+}
+.scroll-progress{
+  height:2.5px;
+  box-shadow:0 0 10px rgba(48,132,208,.4);
+}
+html[data-theme="dark"] .scroll-progress{
+  box-shadow:0 0 12px rgba(122,188,246,.42);
+}
+
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  /* Floating liquid glass elevation & luminous border on hover */
+  .hero-copy,.turn,.chapter,.tree,.reflect-lead-card,.turn-action-panel,.case .lesson,.work-list a,.library a,.figure a,.filters button,.button,.theme-toggle{
+    transition:
+      transform var(--motion-base) var(--motion-ease),
+      box-shadow var(--motion-base) var(--motion-ease),
+      border-color var(--motion-base) var(--motion-ease),
+      background-color var(--motion-base) var(--motion-ease),
+      filter var(--motion-fast) ease;
+  }
+  .chapter:hover{
+    border-color:rgba(255,255,255,.98);
+    box-shadow:0 22px 56px rgba(27,68,116,.12),0 6px 18px rgba(40,94,154,.06),var(--glass-rim-light);
+  }
+  html[data-theme="dark"] .chapter:hover{
+    border-color:rgba(165,204,240,.28);
+    box-shadow:0 22px 54px rgba(0,0,0,.3),var(--glass-rim-dark);
+  }
+  .work-list a:hover,.library a:hover{
+    transform:translate3d(0,-3px,0);
+    border-color:#fff;
+    box-shadow:0 16px 34px rgba(31,75,124,.13),var(--glass-rim-light);
+  }
+  html[data-theme="dark"] .work-list a:hover,
+  html[data-theme="dark"] .library a:hover{
+    border-color:rgba(155,202,244,.38);
+    box-shadow:0 18px 36px rgba(0,0,0,.3),var(--glass-rim-dark);
+  }
+  .button:hover{
+    transform:translate3d(0,-2px,0);
+    box-shadow:0 16px 34px rgba(24,84,142,.3),inset 0 1px 0 rgba(255,255,255,.62);
+  }
+  .button:active{
+    transform:translate3d(0,0,0) scale(.978);
+    transition-duration:.12s;
+  }
+  .filters button:hover{
+    transform:translate3d(0,-2px,0);
+    box-shadow:0 10px 24px rgba(31,75,124,.11),inset 0 1px 0 #fff;
+  }
+  .filters button:active,.work-list a:active,.library a:active{
+    transform:translate3d(0,0,0) scale(.985);
+    transition-duration:.12s;
+  }
+
+  /* Directional icon micro-interactions: horizontal arrows glide right,
+     external/PDF diagonal arrows glide up-right. */
+  .work-list a:hover .icon,.button:hover .icon{
+    transform:translate3d(4px,0,0);
+  }
+  .button[target="_blank"]:hover .icon,.library a:hover .icon{
+    transform:translate3d(2.5px,-2.5px,0);
+  }
+
+  /* Smooth folder 3D interaction */
+  .folder .pages img{
+    transition:transform .48s var(--motion-ease),box-shadow .48s var(--motion-ease);
+  }
+  .folder .folder-front{
+    transition:transform .48s var(--motion-ease),box-shadow .48s var(--motion-ease),border-color .38s ease;
+  }
+  .folder:hover .folder-front{
+    border-color:#fff;
+  }
+  html[data-theme="dark"] .folder:hover .folder-front{
+    border-color:rgba(168,210,248,.42);
+  }
+
+  /* Subtle editorial micro-motion on secondary cards/rows */
+  .abilities > div,.next dl > div{
+    transition:transform var(--motion-base) var(--motion-ease),border-color var(--motion-base) var(--motion-ease);
+  }
+  .abilities > div:hover,.next dl > div:hover{
+    transform:translate3d(4px,0,0);
+  }
+}
+
+/* Lighter blur on mobile devices for crisp 60fps scrolling */
+@media (max-width:760px){
+  :root{
+    --glass-blur-nav:12px;
+    --glass-blur-card:10px;
+    --glass-blur-pill:8px;
+  }
+  body::before,body::after{
+    width:20rem;
+    height:20rem;
+  }
+}
+
+/* Strict prefers-reduced-motion accessibility guarantee */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{
+    animation-duration:.001ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.001ms!important;
+    scroll-behavior:auto!important;
+  }
+  .scroll-in,.scroll-in.scroll-in-visible{
+    opacity:1!important;
+    transform:none!important;
+  }
+}

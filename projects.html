@@ -16,13 +16,21 @@
       const root = document.documentElement;
       root.classList.add("has-js");
       const savedTheme = localStorage.getItem("digital-portfolio-theme-v2");
-      root.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+      // The guided tour demonstrates the Light -> Dark transition. While the
+      // tour is incomplete, always start in Light Mode, even if an older
+      // visit left Dark Mode saved in localStorage.
+      const tourCompleted = localStorage.getItem("digital-portfolio-topbar-tour-v4") === "completed";
+      const initialTheme = tourCompleted && savedTheme === "dark" ? "dark" : "light";
+      root.dataset.theme = initialTheme;
+      if (!tourCompleted && savedTheme !== "light") {
+        localStorage.setItem("digital-portfolio-theme-v2", "light");
+      }
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         root.classList.add("page-entering");
       }
     } catch (_) { document.documentElement.dataset.theme = "light"; }
   </script>
-  <link rel="stylesheet" href="styles.css?v=liquid-motion-20261227">
+  <link rel="stylesheet" href="styles.css?v=topbar-tour-v3-required-theme-20261229">
 </head>
 <body id="top">
 <a class="skip" href="#main">Chuyển đến nội dung</a>
@@ -343,6 +351,6 @@
   <div class="lightbox-scroll"><img alt=""></div>
 </dialog>
 <script src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js" defer crossorigin="anonymous"></script>
-<script src="script.js?v=pointer-led-project-20261228" defer></script>
+<script src="script.js?v=topbar-tour-v4-light-to-dark-20261229" defer></script>
 </body>
 </html>

@@ -122,6 +122,238 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   updateControls();
 })();
 
+
+/* ---------- First-visit guided tour for the complete topbar ----------
+   Walks through the brand, each navigation destination and the theme switch.
+   The existing theme button remains the real control: its click changes theme
+   normally, then completes the tour. */
+(() => {
+  const topbar = document.querySelector('.topbar');
+  if (!topbar) return;
+
+  const completionKey = 'digital-portfolio-topbar-tour-v4';
+  const stepKey = 'digital-portfolio-topbar-tour-step-v4';
+  try {
+    if (localStorage.getItem(completionKey) === 'completed') return;
+  } catch (_) { /* The tour remains usable when storage is unavailable. */ }
+
+  const steps = [
+    {
+      selector: '.topbar .brand',
+      eyebrow: '01 / 06 · NHẬN DIỆN',
+      title: 'Trang chủ & nhận diện',
+      description: 'Logo và tên portfolio giúp bạn nhận diện website. Chọn khu vực này để quay về trang Giới thiệu.',
+    },
+    {
+      selector: '.topbar nav a[href="index.html"]',
+      eyebrow: '02 / 06 · GIỚI THIỆU',
+      title: 'Giới thiệu',
+      description: 'Tìm hiểu thông tin cá nhân, định hướng học tập và mục tiêu xây dựng portfolio.',
+    },
+    {
+      selector: '.topbar nav a[href="projects.html"]',
+      eyebrow: '03 / 06 · DỰ ÁN',
+      title: 'Dự án thực hành',
+      description: 'Khám phá các nhiệm vụ học phần, sản phẩm thực hành, quy trình và minh chứng.',
+    },
+    {
+      selector: '.topbar nav a[href="reflection.html"]',
+      eyebrow: '04 / 06 · TỔNG KẾT',
+      title: 'Tổng kết & phản tư',
+      description: 'Xem những điều đã học, kết quả đạt được và định hướng phát triển tiếp theo.',
+    },
+    {
+      selector: '.topbar nav a[href="projects.html#library"]',
+      eyebrow: '05 / 06 · TÀI LIỆU',
+      title: 'Thư viện tài liệu',
+      description: 'Truy cập các tài liệu, sản phẩm và tệp minh chứng được tổng hợp trong portfolio.',
+    },
+    {
+      selector: '.topbar [data-theme-toggle]',
+      eyebrow: '06 / 06 · GIAO DIỆN',
+      title: 'Chuyển chế độ sáng / tối',
+      description: 'Nhấn công tắc để chuyển từ Light Mode sang Dark Mode. Thao tác này cũng kết thúc phần giới thiệu.',
+    },
+  ];
+
+  const availableSteps = steps.filter((step) => topbar.querySelector(step.selector));
+  if (!availableSteps.length) return;
+
+  let currentIndex = 0;
+  try {
+    const saved = Number.parseInt(localStorage.getItem(stepKey) || '0', 10);
+    if (Number.isFinite(saved)) currentIndex = Math.max(0, Math.min(saved, availableSteps.length - 1));
+  } catch (_) { /* Start from the first step. */ }
+
+  const spotlight = document.createElement('div');
+  spotlight.className = 'theme-guide-spotlight';
+  spotlight.setAttribute('aria-hidden', 'true');
+
+  const card = document.createElement('aside');
+  card.className = 'theme-guide-card';
+  card.id = 'topbar-tour-card';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'false');
+  card.setAttribute('aria-live', 'polite');
+  card.innerHTML = `
+    <span class="theme-guide-eyebrow"></span>
+    <strong class="theme-guide-title"></strong>
+    <p class="theme-guide-description"></p>
+    <div class="theme-guide-footer">
+      <span class="theme-guide-count"></span>
+      <div class="theme-guide-actions">
+        <button class="theme-guide-next" type="button">Tiếp theo <span aria-hidden="true">→</span></button>
+        <span class="theme-guide-required" hidden>Nhấn công tắc để kết thúc</span>
+      </div>
+    </div>
+  `;
+  document.body.append(spotlight, card);
+
+  const eyebrow = card.querySelector('.theme-guide-eyebrow');
+  const title = card.querySelector('.theme-guide-title');
+  const description = card.querySelector('.theme-guide-description');
+  const count = card.querySelector('.theme-guide-count');
+  const nextButton = card.querySelector('.theme-guide-next');
+  const requiredHint = card.querySelector('.theme-guide-required');
+
+  let activeTarget = null;
+  let previousDescription = null;
+  let closed = false;
+  let frame = 0;
+  let showTimer = 0;
+
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const restoreTarget = () => {
+    if (!activeTarget) return;
+    activeTarget.removeAttribute('data-theme-guide-active');
+    if (previousDescription) activeTarget.setAttribute('aria-describedby', previousDescription);
+    else activeTarget.removeAttribute('aria-describedby');
+    activeTarget = null;
+    previousDescription = null;
+  };
+
+  const positionGuide = () => {
+    if (closed || !activeTarget) return;
+    const rect = activeTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const pad = 8;
+    spotlight.style.left = `${Math.round(rect.left - pad)}px`;
+    spotlight.style.top = `${Math.round(rect.top - pad)}px`;
+    spotlight.style.width = `${Math.round(rect.width + pad * 2)}px`;
+    spotlight.style.height = `${Math.round(rect.height + pad * 2)}px`;
+    const radius = getComputedStyle(activeTarget).borderRadius;
+    spotlight.style.borderRadius = radius && radius !== '0px' ? radius : '12px';
+
+    const cardWidth = Math.min(320, window.innerWidth - 32);
+    card.style.width = `${cardWidth}px`;
+    const cardHeight = card.getBoundingClientRect().height || 160;
+    const targetCenter = rect.left + rect.width / 2;
+    const left = clamp(targetCenter - cardWidth / 2, 16, window.innerWidth - cardWidth - 16);
+    const below = rect.bottom + 18;
+    const placeAbove = below + cardHeight > window.innerHeight - 12;
+    const top = placeAbove
+      ? clamp(rect.top - cardHeight - 18, 12, window.innerHeight - cardHeight - 12)
+      : clamp(below, 12, window.innerHeight - cardHeight - 12);
+
+    card.style.left = `${Math.round(left)}px`;
+    card.style.top = `${Math.round(top)}px`;
+    card.classList.toggle('is-above', placeAbove);
+    card.style.setProperty('--guide-arrow-right', `${clamp(targetCenter - left, 18, cardWidth - 18)}px`);
+  };
+
+  const schedulePosition = () => {
+    if (closed || frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      positionGuide();
+    });
+  };
+
+  const setStep = (index) => {
+    if (closed) return;
+    const bounded = Math.max(0, Math.min(index, availableSteps.length - 1));
+    const step = availableSteps[bounded];
+    const target = topbar.querySelector(step.selector);
+    if (!target) return;
+
+    restoreTarget();
+    currentIndex = bounded;
+    activeTarget = target;
+    previousDescription = target.getAttribute('aria-describedby');
+    target.setAttribute('aria-describedby', card.id);
+    target.setAttribute('data-theme-guide-active', 'true');
+
+    eyebrow.textContent = step.eyebrow;
+    title.textContent = step.title;
+    description.textContent = step.description;
+    count.textContent = `BƯỚC ${String(bounded + 1).padStart(2, '0')} / ${String(availableSteps.length).padStart(2, '0')}`;
+    const isFinalStep = bounded === availableSteps.length - 1;
+    // There is intentionally no finish or skip action. The real theme switch
+    // is the only action that can complete the tour.
+    nextButton.hidden = isFinalStep;
+    requiredHint.hidden = !isFinalStep;
+    try { localStorage.setItem(stepKey, String(bounded)); } catch (_) { /* In-memory progress still works. */ }
+    positionGuide();
+  };
+
+  const closeGuide = () => {
+    if (closed) return;
+    closed = true;
+    if (showTimer) window.clearTimeout(showTimer);
+    if (frame) cancelAnimationFrame(frame);
+    window.removeEventListener('resize', schedulePosition);
+    window.removeEventListener('scroll', schedulePosition, true);
+    document.removeEventListener('keydown', onKeydown);
+    restoreTarget();
+    try {
+      localStorage.setItem(completionKey, 'completed');
+      localStorage.removeItem(stepKey);
+    } catch (_) { /* Current page remains closed until it is reloaded. */ }
+    spotlight.classList.remove('is-visible');
+    card.classList.remove('is-visible');
+    window.setTimeout(() => { spotlight.remove(); card.remove(); }, 240);
+  };
+
+  const advance = () => {
+    if (currentIndex < availableSteps.length - 1) setStep(currentIndex + 1);
+  };
+
+  function onKeydown(event) {
+    if (closed) return;
+    // Escape cannot bypass the required final theme-switch interaction.
+    if (event.key === 'Escape' && currentIndex === availableSteps.length - 1) {
+      event.preventDefault();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      advance();
+    }
+  }
+
+  nextButton.addEventListener('click', advance);
+  document.addEventListener('keydown', onKeydown);
+
+  // The switch keeps its original click handler. This listener runs after it,
+  // so the real Light/Dark change happens before the tour closes. It only
+  // completes the tour after the visitor reaches the final step.
+  const themeToggle = topbar.querySelector('[data-theme-toggle]');
+  if (themeToggle) themeToggle.addEventListener('click', () => {
+    if (currentIndex === availableSteps.length - 1) closeGuide();
+  });
+
+  window.addEventListener('resize', schedulePosition, { passive: true });
+  window.addEventListener('scroll', schedulePosition, { passive: true, capture: true });
+  setStep(currentIndex);
+  showTimer = window.setTimeout(() => {
+    if (closed) return;
+    positionGuide();
+    requestAnimationFrame(() => {
+      spotlight.classList.add('is-visible');
+      card.classList.add('is-visible');
+    });
+  }, 520);
+})();
+
 /* The pages work without JavaScript; this file adds filtering, the image
    viewer and the "you are here" marker in the projects index. */
 

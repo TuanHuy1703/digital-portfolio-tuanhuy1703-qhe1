@@ -2442,3 +2442,62 @@ html[data-theme="dark"].is-scrolled .topbar {
 .topbar::after {
   opacity: .28;
 }
+
+
+/* ---------- Guided spotlight tour for the complete topbar ---------- */
+.theme-guide-spotlight{
+  position:fixed;z-index:9998;pointer-events:none;box-sizing:border-box;
+  border:1.5px solid rgba(123,190,248,.98);border-radius:12px;
+  opacity:0;transform:scale(.97);
+  box-shadow:0 0 0 9999px rgba(5,16,30,.66),0 0 0 5px rgba(104,177,239,.16),0 0 28px rgba(86,166,235,.48);
+  transition:opacity .22s ease,transform .32s cubic-bezier(.2,.75,.2,1),top .2s ease,left .2s ease,width .2s ease,height .2s ease;
+}
+.theme-guide-spotlight.is-visible{opacity:1;transform:scale(1)}
+.theme-guide-card{
+  position:fixed;z-index:9999;box-sizing:border-box;max-width:calc(100vw - 32px);
+  padding:15px 16px 13px;border:1px solid rgba(255,255,255,.82);border-radius:17px;
+  color:#173a5d;background:linear-gradient(140deg,rgba(249,252,255,.985),rgba(225,240,255,.97));
+  box-shadow:0 16px 44px rgba(3,17,34,.25),inset 0 1px 0 rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  opacity:0;transform:translateY(-7px) scale(.985);pointer-events:auto;
+  transition:opacity .22s ease,transform .32s cubic-bezier(.2,.75,.2,1),top .2s ease,left .2s ease;
+}
+.theme-guide-card.is-visible{opacity:1;transform:translateY(0) scale(1)}
+.theme-guide-card::before{
+  content:"";position:absolute;right:var(--guide-arrow-right,30px);top:-7px;width:13px;height:13px;
+  border-top:1px solid rgba(255,255,255,.9);border-left:1px solid rgba(255,255,255,.9);
+  background:rgba(247,251,255,.985);transform:rotate(45deg);
+}
+.theme-guide-card.is-above::before{top:auto;bottom:-7px;transform:rotate(225deg)}
+.theme-guide-eyebrow{display:block;margin-bottom:6px;color:#397db6;font:700 .64rem/1.2 var(--text);letter-spacing:.12em}
+.theme-guide-title{display:block;margin-bottom:6px;font:700 .96rem/1.35 var(--text);letter-spacing:-.015em}
+.theme-guide-description{margin:0;color:#4e6680;font:500 .8rem/1.55 var(--text)}
+.theme-guide-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:11px;border-top:1px solid rgba(88,133,174,.16)}
+.theme-guide-count{color:#6a8299;font:700 .61rem/1 var(--text);letter-spacing:.1em;white-space:nowrap}
+.theme-guide-actions{display:flex;align-items:center;gap:7px}
+.theme-guide-actions button{appearance:none;border:0;border-radius:999px;cursor:pointer;font:650 .73rem/1 var(--text);padding:9px 12px;transition:background .18s ease,transform .18s ease,color .18s ease}
+.theme-guide-skip{background:transparent;color:#58718a}
+.theme-guide-skip:hover{background:rgba(79,131,181,.1);color:#244f78}
+.theme-guide-next{background:#1f5e91;color:#fff;box-shadow:0 4px 12px rgba(31,94,145,.2)}
+.theme-guide-next:hover{background:#174e7c;transform:translateY(-1px)}
+.theme-guide-required{color:#397db6;font:700 .7rem/1.35 var(--text);letter-spacing:.01em;white-space:nowrap}
+.theme-guide-actions button:focus-visible{outline:2px solid #4595d5;outline-offset:3px}
+html[data-theme="dark"] .theme-guide-spotlight{border-color:rgba(130,195,250,.98);box-shadow:0 0 0 9999px rgba(0,5,12,.74),0 0 0 5px rgba(105,181,246,.18),0 0 30px rgba(92,166,231,.46)}
+html[data-theme="dark"] .theme-guide-card{color:#e7f3ff;border-color:rgba(178,211,244,.22);background:linear-gradient(140deg,rgba(13,34,55,.985),rgba(8,24,41,.98));box-shadow:0 18px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.1)}
+html[data-theme="dark"] .theme-guide-card::before{border-color:rgba(178,211,244,.22);background:rgba(13,34,55,.985)}
+html[data-theme="dark"] .theme-guide-eyebrow{color:#8bc7f5}
+html[data-theme="dark"] .theme-guide-description{color:#b7cbe0}
+html[data-theme="dark"] .theme-guide-footer{border-color:rgba(178,211,244,.14)}
+html[data-theme="dark"] .theme-guide-count{color:#91a9c1}
+html[data-theme="dark"] .theme-guide-skip{color:#b7cbe0}
+html[data-theme="dark"] .theme-guide-skip:hover{background:rgba(125,177,224,.12);color:#e7f3ff}
+html[data-theme="dark"] .theme-guide-next{background:#2f78b2;color:#fff}
+html[data-theme="dark"] .theme-guide-next:hover{background:#3c8ac8}
+html[data-theme="dark"] .theme-guide-required{color:#8bc7f5}
+@media(max-width:560px){
+  .theme-guide-card{padding:13px 14px 12px}
+  .theme-guide-footer{margin-top:12px;padding-top:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .theme-guide-spotlight,.theme-guide-card,.theme-guide-actions button{transition:none;transform:none}
+}

@@ -39,3 +39,13 @@ Mở từng trang trên Chrome/Edge → Ctrl+P → Save as PDF. Chọn Backgroun
 
 LOGO THANH ĐIỀU HƯỚNG: Thay assets/logo.png bằng logo PNG riêng của bạn (có thể nền trong suốt, vuông hoặc ngang). Không cần sửa HTML/CSS. Xem assets/avatar-huong-dan.txt.
 ẢNH CHÂN DUNG: assets/avatar.png vẫn được dùng cho ảnh chân dung lớn ở trang Giới thiệu; tệp này độc lập với logo.
+
+
+MOTION UPDATE — 2026-12-28
+- Lenis 1.3.32 is loaded from unpkg as a progressive enhancement for smooth wheel scrolling.
+- If the CDN is unavailable or reduced motion is enabled, native browser scrolling remains available.
+- The desktop navigation condenses into a floating glass capsule after scrolling.
+- The homepage project overview uses a sticky intro and a six-step progress indicator.
+- Hero copy enters in a gentle sequence; only the ambient background glow follows the pointer.
+- The portrait remains completely stationary.
+- Project cards, scroll reveals and existing page transitions are retained.

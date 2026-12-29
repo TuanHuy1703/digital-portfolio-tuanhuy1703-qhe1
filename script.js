@@ -1,4 +1,42 @@
+
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+/* ---------- Smooth scrolling (Lenis, with native fallback) ----------
+   Lenis is loaded as a progressive enhancement. If the CDN is unavailable,
+   native scrolling, anchors and all other interactions continue to work. */
+(() => {
+  if (reduceMotion.matches || typeof window.Lenis !== "function") return;
+  const lenis = new window.Lenis({
+    lerp: 0.085,
+    wheelMultiplier: 0.9,
+    smoothWheel: true,
+    syncTouch: false,
+    allowNestedScroll: true,
+    anchors: true,
+  });
+  window.portfolioLenis = lenis;
+  document.documentElement.classList.add("lenis");
+
+  let rafId = 0;
+  const raf = (time) => {
+    lenis.raf(time);
+    rafId = requestAnimationFrame(raf);
+  };
+  const start = () => {
+    if (!rafId && !document.hidden) rafId = requestAnimationFrame(raf);
+  };
+  const stop = () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+    else start();
+  });
+  window.addEventListener("pagehide", stop, { once: true });
+  start();
+})();
 
 /* ---------- Persistent light / dark appearance ---------- */
 (() => {
@@ -229,7 +267,10 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const settleTarget = async () => {
     try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (!touched && target.isConnected) target.scrollIntoView({ behavior: "auto", block: "start" });
+      if (!touched && target.isConnected) {
+        if (window.portfolioLenis) window.portfolioLenis.scrollTo(target, { immediate: true, offset: -88 });
+        else target.scrollIntoView({ behavior: "auto", block: "start" });
+      }
     }));
   };
 
@@ -359,7 +400,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   targets.forEach((element) => {
     const siblings = element.parentElement ? [...element.parentElement.children] : [];
     const siblingIndex = Math.max(0, siblings.indexOf(element));
-    const delay = Math.min((siblingIndex % 5) * 50, 220);
+    const delay = Math.min((siblingIndex % 5) * 65, 280);
     element.style.setProperty("--scroll-in-delay", `${delay}ms`);
     element.classList.add("scroll-in");
     observer.observe(element);
@@ -379,9 +420,11 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const update = () => {
     queued = false;
     root.classList.toggle("is-scrolled", window.scrollY > 12);
-    const range = root.scrollHeight - window.innerHeight;
+    const range = Math.max(0, root.scrollHeight - window.innerHeight);
     const ratio = range > 0 ? Math.max(0, Math.min(1, window.scrollY / range)) : 0;
-    progress.style.transform = `scaleX(${ratio})`;
+    // The element is the subtle track; its pseudo-element renders the fill.
+    // Keeping the value in a CSS custom property avoids scaling the whole track.
+    progress.style.setProperty("--scroll-progress", ratio.toFixed(4));
   };
   const requestUpdate = () => {
     if (!queued) {
@@ -494,13 +537,17 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const id = destination.hash ? destination.hash.slice(1) : '';
     if (destination.href !== location.href) history.pushState(null, '', destination.href);
     if (!id) {
-      window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      if (window.portfolioLenis) window.portfolioLenis.scrollTo(0, { duration: 1.15 });
+      else window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       return;
     }
     let target;
     try { target = document.getElementById(decodeURIComponent(id)); }
     catch (_) { target = document.getElementById(id); }
-    if (target) target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    if (target) {
+      if (window.portfolioLenis) window.portfolioLenis.scrollTo(target, { duration: 1.15, offset: -88 });
+      else target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    }
   };
 
   const isHtmlDocument = (url) => /\.html?$/i.test(url.pathname) || !/\.[^/]+$/.test(url.pathname);
@@ -588,12 +635,11 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 })();
 
 /* ---------- Pointer-following depth ----------
-   Folders tilt, buttons lean and the portrait drifts toward the pointer. Every
-   value eases toward its target each frame, and the loop stops once settled. */
+   Keep the portrait and all copy perfectly still. Only folder artwork and
+   small controls respond, with restrained travel and a slow inertial return. */
 (() => {
   if (reduceMotion.matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
-  // render() receives the pointer position across the element, from -1 to 1.
   const follow = (area, render, clear) => {
     let box = null;
     let frame = 0;
@@ -601,7 +647,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let x = 0, y = 0, targetX = 0, targetY = 0;
 
     const tick = (now) => {
-      const ease = 1 - Math.exp(-Math.min(now - last, 50) / 90); // Same speed at 60 and 120 Hz.
+      const ease = 1 - Math.exp(-Math.min(now - last, 50) / 150);
       last = now;
       x += (targetX - x) * ease;
       y += (targetY - y) * ease;
@@ -616,11 +662,9 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const start = () => {
       if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
     };
-    // Measured once on entry, in page coordinates, so the element's own
-    // movement never feeds back into the reading.
     const measure = () => {
       const rect = area.getBoundingClientRect();
-      box = { left: rect.left + window.scrollX, top: rect.top + window.scrollY, width: rect.width, height: rect.height };
+      box = { left: rect.left + window.scrollX, top: rect.top + window.scrollY, width: Math.max(1, rect.width), height: Math.max(1, rect.height) };
     };
     const clamp = (value) => Math.max(-1, Math.min(1, value));
 
@@ -637,22 +681,108 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     }, { passive: true });
   };
 
+  // Folder movement is intentionally smaller than the reference website.
   document.querySelectorAll(".folders > li").forEach((card) => follow(card,
     (x, y) => {
-      card.style.setProperty("--tilt-x", `${(-y * 4).toFixed(2)}deg`);
-      card.style.setProperty("--tilt-y", `${(x * 5).toFixed(2)}deg`);
+      card.style.setProperty("--tilt-x", `${(-y * 2.2).toFixed(2)}deg`);
+      card.style.setProperty("--tilt-y", `${(x * 2.8).toFixed(2)}deg`);
       card.classList.add("is-tilting");
     },
     () => card.classList.remove("is-tilting")));
 
   document.querySelectorAll(".button").forEach((button) => follow(button,
-    (x, y) => { button.style.translate = `${(x * 5).toFixed(2)}px ${(y * 3).toFixed(2)}px`; },
+    (x, y) => { button.style.translate = `${(x * 1.6).toFixed(2)}px ${(y * 1.1).toFixed(2)}px`; },
     () => button.style.removeProperty("translate")));
+})();
 
+/* ---------- Hero ambient parallax + entrance sequence ----------
+   A soft background glow follows the pointer; the avatar, title and copy never
+   move. The intro reveals in a measured sequence instead of appearing at once. */
+(() => {
   const hero = document.querySelector(".hero");
-  const portrait = hero && hero.querySelector(".portrait");
-  // Vertical drift only goes down: the photo must never lift off the hero's edge.
-  if (portrait) follow(hero,
-    (x, y) => { portrait.style.translate = `${(x * 10).toFixed(2)}px ${(Math.max(0, y) * 8).toFixed(2)}px`; },
-    () => portrait.style.removeProperty("translate"));
+  if (!hero) return;
+
+  if (!reduceMotion.matches) {
+    requestAnimationFrame(() => hero.classList.add("hero-motion-ready"));
+  }
+
+  if (reduceMotion.matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+  let x = 0, y = 0, targetX = 0, targetY = 0, frame = 0, last = 0;
+  const tick = (now) => {
+    const ease = 1 - Math.exp(-Math.min(now - last, 50) / 250);
+    last = now;
+    x += (targetX - x) * ease;
+    y += (targetY - y) * ease;
+    hero.style.setProperty("--hero-glow-x", `${x.toFixed(2)}px`);
+    hero.style.setProperty("--hero-glow-y", `${y.toFixed(2)}px`);
+    if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.08) {
+      frame = requestAnimationFrame(tick);
+    } else {
+      x = targetX; y = targetY; frame = 0;
+    }
+  };
+  const start = () => {
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+  };
+  hero.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch") return;
+    const rect = hero.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
+    targetX = nx * 10;
+    targetY = ny * 7;
+    start();
+  }, { passive: true });
+  hero.addEventListener("pointerleave", () => {
+    targetX = 0; targetY = 0; start();
+  }, { passive: true });
+})();
+
+/* ---------- Pointer-led project journey ----------
+   On desktop, moving the pointer over a project row drives the pinned
+   progress panel. Touch devices retain scroll-based guidance because they
+   do not have a hover pointer; keyboard focus also updates the same panel. */
+(() => {
+  const section = document.querySelector(".works");
+  const intro = section && section.querySelector(".works-intro");
+  const rows = section ? [...section.querySelectorAll(".work-list > li")] : [];
+  const step = section && section.querySelector(".works-story-step");
+  const current = section && section.querySelector(".works-story-current");
+  const bar = section && section.querySelector(".works-story-track > span");
+  if (!section || !intro || !rows.length || !step || !current || !bar) return;
+
+  let active = -1;
+  const setActive = (index) => {
+    const safe = Math.max(0, Math.min(rows.length - 1, index));
+    if (safe === active) return;
+    active = safe;
+    rows.forEach((row, i) => row.classList.toggle("is-story-active", i === safe));
+    const title = rows[safe].querySelector("b");
+    step.textContent = String(safe + 1).padStart(2, "0");
+    current.textContent = title ? title.textContent.trim() : "";
+    bar.style.transform = `scaleX(${(safe + 1) / rows.length})`;
+  };
+
+  const hasHoverPointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (hasHoverPointer) {
+    rows.forEach((row, index) => {
+      row.addEventListener("pointerenter", () => setActive(index), { passive: true });
+    });
+  } else if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      const candidates = entries.filter((entry) => entry.isIntersecting);
+      if (!candidates.length) return;
+      const center = window.innerHeight * 0.43;
+      candidates.sort((a, b) =>
+        Math.abs(a.boundingClientRect.top + a.boundingClientRect.height / 2 - center) -
+        Math.abs(b.boundingClientRect.top + b.boundingClientRect.height / 2 - center)
+      );
+      const index = rows.indexOf(candidates[0].target);
+      if (index >= 0) setActive(index);
+    }, { rootMargin: "-35% 0px -43% 0px", threshold: 0.01 });
+    rows.forEach((row) => observer.observe(row));
+  }
+  rows.forEach((row, index) => row.addEventListener("focusin", () => setActive(index)));
+  setActive(0);
 })();

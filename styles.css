@@ -1838,13 +1838,34 @@ html[data-theme="dark"] .turn h2 .title-accent{
    Movement uses transform, translate and opacity, so it never shifts layout.
    ================================================================ */
 
-/* Reading progress along the lower edge of the header. */
+/* Reading progress is inset into the floating glass capsule, never
+   hanging below its edge or stretching beyond its rounded silhouette. */
 .scroll-progress{
-  position:absolute;left:0;right:0;bottom:-1px;height:3px;pointer-events:none;
-  background:linear-gradient(90deg,#287bc2,#7cc0f5);
-  transform:scaleX(0);transform-origin:0 50%;
+  position:absolute;
+  left:1.35rem;
+  right:1.35rem;
+  bottom:.38rem;
+  height:2px;
+  overflow:hidden;
+  border-radius:999px;
+  pointer-events:none;
+  opacity:0;
+  background:rgba(79,126,170,.16);
+  transition:opacity .32s ease;
 }
-html[data-theme="dark"] .scroll-progress{background:linear-gradient(90deg,#3f8fd3,#a8d6ff)}
+.scroll-progress::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#287bc2,#7cc0f5);
+  transform:scaleX(var(--scroll-progress,0));
+  transform-origin:left center;
+  will-change:transform;
+}
+html.is-scrolled .scroll-progress{opacity:1}
+html[data-theme="dark"] .scroll-progress{background:rgba(164,198,231,.16)}
+html[data-theme="dark"] .scroll-progress::before{background:linear-gradient(90deg,#3f8fd3,#a8d6ff)}
 
 @media (prefers-reduced-motion:no-preference){
   /* Links that used to jump on hover now glide. */
@@ -2068,12 +2089,11 @@ html[data-theme="dark"] .theme-toggle::after{
 .icon{
   transition:transform var(--motion-base) var(--motion-ease);
 }
-.scroll-progress{
-  height:2.5px;
-  box-shadow:0 0 10px rgba(48,132,208,.4);
+.scroll-progress::before{
+  box-shadow:0 0 6px rgba(48,132,208,.24);
 }
-html[data-theme="dark"] .scroll-progress{
-  box-shadow:0 0 12px rgba(122,188,246,.42);
+html[data-theme="dark"] .scroll-progress::before{
+  box-shadow:0 0 7px rgba(122,188,246,.28);
 }
 
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
@@ -2179,4 +2199,197 @@ html[data-theme="dark"] .scroll-progress{
     opacity:1!important;
     transform:none!important;
   }
+}
+
+
+/* ================================================================
+   UPSCAYL-INSPIRED MOTION LAYER
+   Smooth scrolling, floating glass navigation, a pinned project
+   journey and a restrained hero spotlight. All effects are progressive
+   enhancements and respect reduced-motion preferences.
+   ================================================================ */
+
+/* Lenis smooth-scroll foundation. Native scrolling remains the fallback. */
+html.lenis,
+html.lenis body { height:auto; }
+html.lenis.lenis-smooth { scroll-behavior:auto !important; }
+html.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior:contain; }
+html.lenis.lenis-stopped { overflow:hidden; }
+
+/* The wide header gently condenses into a floating glass capsule. */
+@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
+  .topbar {
+    width:100%;
+    margin-inline:auto;
+    transition:
+      width .58s cubic-bezier(.22,1,.36,1),
+      top .58s cubic-bezier(.22,1,.36,1),
+      border-radius .58s cubic-bezier(.22,1,.36,1),
+      background-color .58s cubic-bezier(.22,1,.36,1),
+      box-shadow .58s cubic-bezier(.22,1,.36,1);
+  }
+  html.is-scrolled .topbar {
+    width:calc(100% - 2rem);
+    top:.65rem;
+    margin-inline:auto;
+    border-radius:999px;
+    border-bottom-color:rgba(255,255,255,.28);
+    background:rgba(244,249,255,.84);
+    box-shadow:0 14px 38px rgba(18,48,84,.14),inset 0 1px 0 rgba(255,255,255,.78);
+  }
+  html[data-theme="dark"].is-scrolled .topbar {
+    background:rgba(7,20,35,.88);
+    border-bottom-color:rgba(158,199,239,.16);
+    box-shadow:0 14px 40px rgba(0,0,0,.32),inset 0 1px 0 rgba(210,232,255,.09);
+  }
+}
+
+/* Hero reveal: animate the words and actions, never the portrait. */
+.hero::before {
+  transform:translate3d(var(--hero-glow-x,0px),var(--hero-glow-y,0px),0);
+  transition:transform 1.1s cubic-bezier(.2,.7,.2,1);
+  will-change:transform;
+}
+.hero::after {
+  content:"";
+  position:absolute;
+  z-index:0;
+  right:12%;
+  top:13%;
+  width:min(26vw,23rem);
+  aspect-ratio:1;
+  border-radius:50%;
+  pointer-events:none;
+  background:radial-gradient(circle,rgba(103,169,232,.13),rgba(103,169,232,0) 72%);
+  filter:blur(30px);
+  transform:translate3d(calc(var(--hero-glow-x,0px) * -.48),calc(var(--hero-glow-y,0px) * -.48),0);
+  transition:transform 1.25s cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="dark"] .hero::after {
+  background:radial-gradient(circle,rgba(84,151,211,.12),rgba(84,151,211,0) 72%);
+  opacity:.8;
+}
+.hero-copy { z-index:2; }
+.hero .portrait {
+  transform:none !important;
+  translate:none !important;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .hero-motion-ready .hero-copy h1 {
+    animation:upscayl-hero-rise .9s .06s cubic-bezier(.22,1,.36,1) both;
+  }
+  .hero-motion-ready .hero-copy > p {
+    animation:upscayl-hero-rise .88s .18s cubic-bezier(.22,1,.36,1) both;
+  }
+  .hero-motion-ready .hero-copy .actions {
+    animation:upscayl-hero-rise .86s .3s cubic-bezier(.22,1,.36,1) both;
+  }
+}
+@keyframes upscayl-hero-rise {
+  from { opacity:0; transform:translate3d(0,17px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+
+/* Pinned scroll story: the intro remains in view while project rows advance. */
+@media (min-width:1001px) {
+  .works-intro {
+    position:sticky;
+    top:calc(var(--bar) + 1.35rem);
+    align-self:start;
+  }
+}
+.works-story-progress {
+  display:grid;
+  grid-template-columns:auto minmax(4rem,1fr);
+  align-items:center;
+  gap:.5rem .9rem;
+  max-width:22rem;
+  margin-top:1.55rem;
+  color:var(--soft);
+}
+.works-story-progress-meta {
+  display:flex;
+  align-items:baseline;
+  gap:.25rem;
+  font-family:var(--code);
+  font-size:.78rem;
+  letter-spacing:.04em;
+  white-space:nowrap;
+}
+.works-story-step {
+  color:#2d78bc;
+  font-size:1.06rem;
+  font-weight:700;
+}
+.works-story-total { opacity:.62; }
+.works-story-track {
+  height:3px;
+  overflow:hidden;
+  border-radius:999px;
+  background:rgba(92,129,168,.18);
+}
+.works-story-track > span {
+  display:block;
+  width:100%;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#4b91cf,#9bcaf1);
+  transform:scaleX(.1667);
+  transform-origin:left center;
+  transition:transform .75s cubic-bezier(.22,1,.36,1);
+}
+.works-story-current {
+  grid-column:1/-1;
+  min-height:1.5em;
+  margin:0 !important;
+  color:var(--ink) !important;
+  font-size:.92rem;
+  font-weight:600;
+  letter-spacing:-.01em;
+  transition:opacity .3s ease,transform .3s ease;
+}
+.work-list > li > a {
+  transition:
+    transform .48s cubic-bezier(.22,1,.36,1),
+    background-color .4s ease,
+    box-shadow .48s ease,
+    border-color .4s ease;
+}
+.work-list > li.is-story-active > a {
+  background:rgba(129,180,228,.12);
+  box-shadow:inset 3px 0 0 rgba(65,133,194,.68);
+}
+html[data-theme="dark"] .works-story-progress { color:#a9bfd7; }
+html[data-theme="dark"] .works-story-step { color:#91c8fb; }
+html[data-theme="dark"] .works-story-track { background:rgba(164,198,231,.14); }
+html[data-theme="dark"] .works-story-track > span {
+  background:linear-gradient(90deg,#4e91ca,#a6d3f8);
+}
+html[data-theme="dark"] .works-story-current { color:#e8f3ff !important; }
+html[data-theme="dark"] .work-list > li.is-story-active > a {
+  background:rgba(90,145,198,.12);
+  box-shadow:inset 3px 0 0 rgba(116,177,229,.75);
+}
+
+/* Slightly longer, softer scroll reveals inspired by the reference site. */
+@media (prefers-reduced-motion:no-preference) {
+  .scroll-in {
+    transform:translate3d(0,21px,0) scale(.994);
+    transition-duration:.74s;
+  }
+}
+@media (max-width:1000px) {
+  .works-intro { position:static; }
+}
+@media (max-width:760px) {
+  .hero::after { width:14rem; right:2%; top:18%; }
+  .works-story-progress { max-width:100%; margin-top:1.1rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .hero::before,.hero::after { transform:none!important; transition:none!important; }
+  .hero-motion-ready .hero-copy h1,
+  .hero-motion-ready .hero-copy > p,
+  .hero-motion-ready .hero-copy .actions { animation:none!important; }
+  .works-intro { position:static!important; }
+  .works-story-track > span { transition:none!important; }
 }

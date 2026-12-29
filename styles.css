@@ -2393,3 +2393,52 @@ html[data-theme="dark"] .work-list > li.is-story-active > a {
   .works-intro { position:static!important; }
   .works-story-track > span { transition:none!important; }
 }
+
+
+/* Header separator cleanup: remove the full-width divider below the navbar.
+   Preserve the glass surface, top highlight and soft outer shadow. */
+.topbar {
+  border-bottom: 0 !important;
+  box-shadow: 0 10px 34px rgba(28,66,111,.095),
+              inset 0 1px 0 rgba(255,255,255,.95);
+}
+html[data-theme="dark"] .topbar {
+  border-bottom: 0 !important;
+  box-shadow: 0 8px 30px rgba(0,0,0,.22);
+}
+
+/* Transparent topbar: let the page's ambient blue backdrop show through.
+   Keep a restrained glass blur for navigation legibility without the opaque band. */
+.topbar {
+  background: rgba(245, 249, 255, .12) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%) !important;
+  backdrop-filter: blur(20px) saturate(145%) !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 24px rgba(28, 66, 111, .035),
+              inset 0 1px 0 rgba(255, 255, 255, .24) !important;
+}
+html.is-scrolled .topbar {
+  background: rgba(245, 249, 255, .17) !important;
+  background-image: none !important;
+  box-shadow: 0 10px 28px rgba(28, 66, 111, .07),
+              inset 0 1px 0 rgba(255, 255, 255, .28) !important;
+}
+html[data-theme="dark"] .topbar {
+  background: rgba(7, 19, 33, .16) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%) !important;
+  backdrop-filter: blur(20px) saturate(145%) !important;
+  border-color: transparent !important;
+  box-shadow: 0 7px 24px rgba(0, 0, 0, .11),
+              inset 0 1px 0 rgba(196, 220, 248, .10) !important;
+}
+html[data-theme="dark"].is-scrolled .topbar {
+  background: rgba(7, 19, 33, .21) !important;
+  background-image: none !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .18),
+              inset 0 1px 0 rgba(196, 220, 248, .12) !important;
+}
+.topbar::after {
+  opacity: .28;
+}

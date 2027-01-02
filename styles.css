@@ -175,7 +175,7 @@ code{font-family:var(--code);font-size:.9em;overflow-wrap:anywhere}
 
 .note{margin-top:1.75rem;max-width:46rem;font-size:.95rem;color:var(--soft)}
 .figure{margin-top:2.25rem}
-.figure a{position:relative;display:block;overflow:hidden;border:1px solid var(--rule);border-radius:6px;cursor:zoom-in}
+.figure a{position:relative;display:block;overflow:hidden;border:1px solid var(--rule);border-radius:6px;cursor:pointer}
 .figure img{width:100%}
 .zoom{position:absolute;right:.75rem;bottom:.75rem;padding:.4rem .85rem;background:var(--ink);color:#fff;font-size:.9rem;font-weight:500;border-radius:4px}
 .figure a:hover .zoom{background:var(--folder);color:var(--ink)}
@@ -2871,3 +2871,10 @@ html[data-theme="dark"] .theme-guide-required{color:#8bc7f5}
   }
 }
 
+
+
+/* Evidence images: keep click-to-enlarge, but remove the pointer-following
+   magnifier/spotlight that can obscure details in the screenshot itself.
+   The Liquid Glass pointer response remains enabled on all other surfaces. */
+.figure a{cursor:pointer}
+.figure a::before{display:none!important;content:none!important}

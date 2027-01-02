@@ -517,7 +517,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 (() => {
   if (reduceMotion.matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const surfaces = document.querySelectorAll(
-    ".hero-copy, .work-list a, .turn, .folder-front, .filters button, .chapter, .tree, .figure a, .library a, .case .lesson, .reflect-lead-card, .turn-action-panel, .button, .theme-toggle, .topbar nav a, .index a, .back-top, .footer-links a, .profile > div, " +
+    ".hero-copy, .work-list a, .turn, .folder-front, .filters button, .chapter, .tree, .library a, .case .lesson, .reflect-lead-card, .turn-action-panel, .button, .theme-toggle, .topbar nav a, .index a, .back-top, .footer-links a, .profile > div, " +
     ".rubric-guide, .rubric-guide-intro, .rubric-map a, .proof-heading, .proof-grid article, .metric-row > div, .criteria-grid article, .prompt-case, .prompt-lab, .prompt-outcome, .prompt-layers > div, .challenge-grid article, .creation-flow article, .contribution-panel, .contribution-total, .contribution-breakdown > div, .principles-list li, .reflection-skill-grid article, .reflection-boundaries, .next dl>div"
   );
   const newGlassSurfaces = ".rubric-guide, .rubric-guide-intro, .rubric-map a, .proof-heading, .proof-grid article, .metric-row > div, .criteria-grid article, .prompt-case, .prompt-lab, .prompt-outcome, .prompt-layers > div, .challenge-grid article, .creation-flow article, .contribution-panel, .contribution-total, .contribution-breakdown > div, .principles-list li, .reflection-skill-grid article, .reflection-boundaries, .next dl>div";

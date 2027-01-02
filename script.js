@@ -131,8 +131,8 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const topbar = document.querySelector('.topbar');
   if (!topbar) return;
 
-  const completionKey = 'digital-portfolio-topbar-tour-v4';
-  const stepKey = 'digital-portfolio-topbar-tour-step-v4';
+  const completionKey = 'digital-portfolio-topbar-tour-v5';
+  const stepKey = 'digital-portfolio-topbar-tour-step-v5';
   try {
     if (localStorage.getItem(completionKey) === 'completed') return;
   } catch (_) { /* The tour remains usable when storage is unavailable. */ }
@@ -172,7 +172,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       selector: '.topbar [data-theme-toggle]',
       eyebrow: '06 / 06 · GIAO DIỆN',
       title: 'Chuyển chế độ sáng / tối',
-      description: 'Nhấn công tắc để chuyển từ Light Mode sang Dark Mode. Thao tác này cũng kết thúc phần giới thiệu.',
+      description: 'Nhấn công tắc để chuyển từ Dark Mode sang Light Mode. Thao tác này cũng kết thúc phần giới thiệu.',
     },
   ];
 
@@ -517,9 +517,12 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 (() => {
   if (reduceMotion.matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const surfaces = document.querySelectorAll(
-    ".hero-copy, .work-list a, .turn, .folder-front, .filters button, .chapter, .tree, .figure a, .library a, .case .lesson, .reflect-lead-card, .turn-action-panel, .button, .theme-toggle"
+    ".hero-copy, .work-list a, .turn, .folder-front, .filters button, .chapter, .tree, .figure a, .library a, .case .lesson, .reflect-lead-card, .turn-action-panel, .button, .theme-toggle, .topbar nav a, .index a, .back-top, .footer-links a, .profile > div, " +
+    ".rubric-guide, .rubric-guide-intro, .rubric-map a, .proof-heading, .proof-grid article, .metric-row > div, .criteria-grid article, .prompt-case, .prompt-lab, .prompt-outcome, .prompt-layers > div, .challenge-grid article, .creation-flow article, .contribution-panel, .contribution-total, .contribution-breakdown > div, .principles-list li, .reflection-skill-grid article, .reflection-boundaries, .next dl>div"
   );
+  const newGlassSurfaces = ".rubric-guide, .rubric-guide-intro, .rubric-map a, .proof-heading, .proof-grid article, .metric-row > div, .criteria-grid article, .prompt-case, .prompt-lab, .prompt-outcome, .prompt-layers > div, .challenge-grid article, .creation-flow article, .contribution-panel, .contribution-total, .contribution-breakdown > div, .principles-list li, .reflection-skill-grid article, .reflection-boundaries, .next dl>div";
   surfaces.forEach((surface) => {
+    if (surface.matches(newGlassSurfaces)) surface.classList.add("pointer-glass");
     let box = null;
     let frame = 0;
     let last = 0;
@@ -607,7 +610,12 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     ".chapter > .prompts", ".chapter > .abilities", ".chapter > .ops",
     ".chapter > .risks", ".chapter > .library", ".library > li",
     ".reflect-overline", ".reflect-intro-grid > *", ".reflect-note", ".case-table-head",
-    ".case", ".next", ".turn-action-panel", ".footer-links"
+    ".case", ".next", ".turn-action-panel", ".footer-links",
+    ".proof-heading", ".proof-grid > article", ".rubric-guide", ".rubric-guide-intro", ".rubric-map > a", ".metric-row > div",
+    ".criteria-grid > article", ".prompt-case", ".prompt-lab", ".prompt-outcome", ".prompt-layers > div", ".challenge-grid > article",
+    ".creation-flow > article", ".contribution-panel", ".contribution-total", ".contribution-breakdown > div",
+    ".principles-list > li", ".research-takeaway", ".reflection-review-head",
+    ".reflection-skill-grid > article", ".reflection-boundaries"
   ];
   const viewportCutoff = window.innerHeight * 0.88;
   const targets = [...document.querySelectorAll(selectors.join(","))]
@@ -845,7 +853,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
    lift, so scrolling past a card never triggers it. */
 (() => {
   if (reduceMotion.matches) return;
-  const pressable = ".button, .filters button, .work-list a, .library a, .folder-front";
+  const pressable = ".button, .filters button, .work-list a, .library a, .folder-front, .rubric-map a";
 
   const ripple = (event) => {
     if (event.button !== 0 || !event.target.closest) return;

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tổng kết — Nguyễn Tuấn Huy</title>
   <meta name="description" content="Tổng kết hành trình học tập, thách thức, bài học và định hướng phát triển của Nguyễn Tuấn Huy.">
-  <meta name="theme-color" content="#eaf1fb">
+  <meta name="theme-color" content="#081522">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=th20261227">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=th20261227">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,21 +16,23 @@
       const root = document.documentElement;
       root.classList.add("has-js");
       const savedTheme = localStorage.getItem("digital-portfolio-theme-v2");
-      // The guided tour demonstrates the Light -> Dark transition. While the
-      // tour is incomplete, always start in Light Mode, even if an older
-      // visit left Dark Mode saved in localStorage.
-      const tourCompleted = localStorage.getItem("digital-portfolio-topbar-tour-v4") === "completed";
-      const initialTheme = tourCompleted && savedTheme === "dark" ? "dark" : "light";
+      const tourCompleted = localStorage.getItem("digital-portfolio-topbar-tour-v5") === "completed";
+      // The first guided visit starts in Dark Mode. The final, real theme-switch
+      // interaction changes to Light Mode and completes the guide. Afterwards,
+      // the visitor's saved preference is respected on every page.
+      const initialTheme = tourCompleted ? (savedTheme === "dark" ? "dark" : "light") : "dark";
       root.dataset.theme = initialTheme;
-      if (!tourCompleted && savedTheme !== "light") {
-        localStorage.setItem("digital-portfolio-theme-v2", "light");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", initialTheme === "dark" ? "#081522" : "#eaf1fb");
+      if (!tourCompleted && savedTheme !== "dark") {
+        localStorage.setItem("digital-portfolio-theme-v2", "dark");
       }
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         root.classList.add("page-entering");
       }
-    } catch (_) { document.documentElement.dataset.theme = "light"; }
+    } catch (_) { document.documentElement.dataset.theme = "dark"; }
   </script>
-  <link rel="stylesheet" href="styles.css?v=topbar-tour-v3-required-theme-20261229">
+  <link rel="stylesheet" href="styles.css?v=final-liquid-effects-rubric-20270102">
 </head>
 <body id="top">
 <a class="skip" href="#main">Chuyển đến nội dung</a>
@@ -61,17 +63,17 @@
     </div>
     <aside class="reflect-lead-card">
       <p class="reflect-card-label">ĐIỀU ĐỌNG LẠI</p>
-      <p class="lead">Điều quan trọng nhất tôi rút ra không phải là biết thêm bao nhiêu công cụ, mà là hiểu khi nào nên sử dụng chúng — và giới hạn của chúng ở đâu.</p>
+      <p class="lead">Tôi bắt đầu bằng việc học cách sử dụng công cụ; kết thúc học phần, điều tôi chú ý hơn là cách tổ chức quy trình, kiểm chứng đầu ra và giải trình cho lựa chọn của mình. Công nghệ giúp công việc nhanh hơn, nhưng không thay tôi chịu trách nhiệm.</p>
     </aside>
   </div>
   <div class="reflect-text">
     <article class="reflect-note">
       <p class="reflect-note-label"><span>01</span> GÓC NHÌN</p>
-      <p>Quá trình thực hiện các bài tập giúp tôi nhìn công nghệ số như một hệ sinh thái kỹ năng liên kết: dữ liệu cần được tổ chức; thông tin cần được đánh giá; AI cần được định hướng và kiểm chứng; còn công việc nhóm cần quy trình minh bạch.</p>
+      <p>Quá trình thực hiện sáu nhiệm vụ giúp tôi nhìn công nghệ số như một hệ sinh thái kỹ năng liên kết: dữ liệu cần được tổ chức; thông tin cần được đánh giá; AI cần được định hướng và kiểm chứng; còn công việc nhóm cần quy trình minh bạch. Một sản phẩm tốt không chỉ nằm ở giao diện hoặc kết quả cuối, mà còn ở việc người thực hiện có thể giải thích cách tạo ra nó.</p>
     </article>
     <article class="reflect-note">
       <p class="reflect-note-label"><span>02</span> ĐỊNH HƯỚNG</p>
-      <p>Trong thời gian tới, tôi muốn tiếp tục rèn luyện khả năng nghiên cứu, phân tích dữ liệu và ứng dụng công nghệ vào các vấn đề kinh tế thực tiễn.</p>
+      <p>Trong thời gian tới, tôi muốn tiếp tục rèn luyện khả năng nghiên cứu, phân tích dữ liệu và ứng dụng công nghệ vào các vấn đề kinh tế thực tiễn. Tôi cũng cần lưu dấu vết tốt hơn cho từng lần tìm kiếm, từng phiên bản Prompt và từng nguồn dữ liệu dùng trong sản phẩm trực quan.</p>
     </article>
   </div>
 </section>
@@ -120,12 +122,28 @@
   </article>
 </section>
 
+<section class="reflection-review" aria-labelledby="review-title">
+  <div class="reflection-review-head">
+    <p class="section-kicker">TỰ ĐÁNH GIÁ CÓ CĂN CỨ</p>
+    <h2 id="review-title">Hành trang đã có<br><span class="title-accent">và những khó khăn cần khắc phục.</span></h2>
+    <p>Thay vì tự gắn mức điểm cho từng năng lực, tôi đối chiếu những gì đã làm được với minh chứng hiện có và xác định bước thực hành tiếp theo.</p>
+  </div>
+  <div class="reflection-skill-grid">
+    <article><span>01 · TỔ CHỨC THÔNG TIN</span><h3>Quản lý tệp và phiên bản</h3><p><b>Minh chứng:</b> cấu trúc thư mục theo nhóm, quy tắc đặt tên và báo cáo thao tác File Explorer.</p><p><b>Cần rèn tiếp:</b> duy trì nhất quán bản gốc, bản làm việc và bản phát hành; bổ sung cơ chế sao lưu định kỳ.</p></article>
+    <article><span>02 · NGHIÊN CỨU</span><h3>Tìm và đánh giá nguồn</h3><p><b>Minh chứng:</b> báo cáo tổng hợp 14 tài liệu và khung đánh giá theo năm tiêu chí.</p><p><b>Cần rèn tiếp:</b> lưu nhật ký truy vấn gốc, ngày truy cập, URL và tiêu chí loại/nhận nguồn để tái lập kết quả.</p></article>
+    <article><span>03 · GIAO TIẾP VỚI AI</span><h3>Thiết kế và tinh chỉnh Prompt</h3><p><b>Minh chứng:</b> ba tác vụ học tập được thử nghiệm qua các cấp độ Prompt cơ bản, cải tiến và nâng cao.</p><p><b>Cần rèn tiếp:</b> so sánh đầu ra theo cùng tiêu chí và lưu rõ phiên bản Prompt, dữ liệu đầu vào cùng phần chỉnh sửa của người học.</p></article>
+    <article><span>04 · CỘNG TÁC</span><h3>Điều phối quy trình nhóm</h3><p><b>Minh chứng:</b> vai trò trưởng nhóm, bốn nền tảng cộng tác, 11 thẻ Trello và 120 phản hồi khảo sát theo báo cáo.</p><p><b>Cần rèn tiếp:</b> giảm phân mảnh thông tin bằng một nơi xác nhận trạng thái, quy tắc cập nhật và phân quyền rõ hơn.</p></article>
+    <article><span>05 · SÁNG TẠO SỐ</span><h3>Biên tập sản phẩm AI</h3><p><b>Minh chứng:</b> phối hợp Gemini, DALL·E 3 và Canva AI; chuyển từ bản trung gian v1 sang bản hoàn chỉnh v2.</p><p><b>Cần rèn tiếp:</b> gắn nguồn cho từng số liệu và lưu lại bản nháp/phiên bản để người xem truy nguyên thay đổi.</p></article>
+    <article><span>06 · TRÁCH NHIỆM</span><h3>Kiểm chứng và minh bạch</h3><p><b>Minh chứng:</b> phân tích rủi ro, quy trình kiểm chứng và bảy nguyên tắc cá nhân về sử dụng AI.</p><p><b>Cần rèn tiếp:</b> biến nguyên tắc thành checklist áp dụng trước khi nộp hoặc công khai mỗi sản phẩm.</p></article>
+  </div>
+</section>
+
 <section class="next">
   <h2>Tiếp tục biến kiến thức thành <span class="title-accent">năng lực ứng dụng.</span></h2>
   <dl>
-    <div><dt>Nghiên cứu &amp; dữ liệu</dt><dd>Rèn luyện truy vấn học thuật, phân tích dữ liệu và trình bày kết quả có thể truy nguyên.</dd></div>
-    <div><dt>Quy trình số</dt><dd>Chuẩn hóa lưu trữ, cộng tác và tự động hóa; kiểm thử trước khi tuyên bố hệ thống vận hành.</dd></div>
-    <div><dt>AI có trách nhiệm</dt><dd>Tiếp tục thực hành kiểm chứng, bảo vệ dữ liệu và minh bạch đóng góp của AI.</dd></div>
+    <div><dt>Nghiên cứu &amp; dữ liệu</dt><dd>Lưu lại câu lệnh tìm kiếm, thời điểm truy cập, URL nguồn và lý do lựa chọn/loại bỏ tài liệu; trình bày giới hạn của dữ liệu trước khi kết luận.</dd></div>
+    <div><dt>Quy trình số</dt><dd>Duy trì một nơi xác nhận trạng thái công việc, phân quyền theo vai trò và lưu phiên bản phát hành; kiểm thử từng bước trước khi công bố một quy trình tự động.</dd></div>
+    <div><dt>AI có trách nhiệm</dt><dd>Lưu Prompt và phần đầu ra được sử dụng, kiểm tra nguồn của dữ liệu, bảo vệ thông tin cá nhân và công khai mức độ hỗ trợ của AI.</dd></div>
   </dl>
 </section>
 </main>
@@ -140,9 +158,9 @@
     </nav>
     <a class="back-top" href="#top">Lên đầu trang</a>
   </div>
-  <p class="legal">© 2026 Nguyễn Tuấn Huy. Trường Đại học Kinh tế, ĐHQGHN.</p>
+  <p class="legal">© 2026–2027 Nguyễn Tuấn Huy. Trường Đại học Kinh tế, ĐHQGHN.</p>
 </footer>
 <script src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js" defer crossorigin="anonymous"></script>
-<script src="script.js?v=topbar-tour-v4-light-to-dark-20261229" defer></script>
+<script src="script.js?v=guide-dark-to-light-20270102" defer></script>
 </body>
 </html>

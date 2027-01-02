@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dự án — Nguyễn Tuấn Huy</title>
   <meta name="description" content="Sáu nhiệm vụ thực hành, sản phẩm và minh chứng trong Digital Portfolio của Nguyễn Tuấn Huy.">
-  <meta name="theme-color" content="#eaf1fb">
+  <meta name="theme-color" content="#081522">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=th20261227">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=th20261227">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,21 +16,23 @@
       const root = document.documentElement;
       root.classList.add("has-js");
       const savedTheme = localStorage.getItem("digital-portfolio-theme-v2");
-      // The guided tour demonstrates the Light -> Dark transition. While the
-      // tour is incomplete, always start in Light Mode, even if an older
-      // visit left Dark Mode saved in localStorage.
-      const tourCompleted = localStorage.getItem("digital-portfolio-topbar-tour-v4") === "completed";
-      const initialTheme = tourCompleted && savedTheme === "dark" ? "dark" : "light";
+      const tourCompleted = localStorage.getItem("digital-portfolio-topbar-tour-v5") === "completed";
+      // The first guided visit starts in Dark Mode. The final, real theme-switch
+      // interaction changes to Light Mode and completes the guide. Afterwards,
+      // the visitor's saved preference is respected on every page.
+      const initialTheme = tourCompleted ? (savedTheme === "dark" ? "dark" : "light") : "dark";
       root.dataset.theme = initialTheme;
-      if (!tourCompleted && savedTheme !== "light") {
-        localStorage.setItem("digital-portfolio-theme-v2", "light");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", initialTheme === "dark" ? "#081522" : "#eaf1fb");
+      if (!tourCompleted && savedTheme !== "dark") {
+        localStorage.setItem("digital-portfolio-theme-v2", "dark");
       }
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         root.classList.add("page-entering");
       }
-    } catch (_) { document.documentElement.dataset.theme = "light"; }
+    } catch (_) { document.documentElement.dataset.theme = "dark"; }
   </script>
-  <link rel="stylesheet" href="styles.css?v=topbar-tour-v3-required-theme-20261229">
+  <link rel="stylesheet" href="styles.css?v=final-liquid-effects-rubric-20270102">
 </head>
 <body id="top">
 <a class="skip" href="#main">Chuyển đến nội dung</a>
@@ -53,7 +55,7 @@
 <section class="shelf" id="work">
   <div class="page-head">
     <h1>Thực hành <span class="title-accent">thành năng lực.</span></h1>
-    <p>Mỗi bài tập là một lát cắt của quá trình học — có mục tiêu, cách làm, sản phẩm và minh chứng đi kèm.</p>
+    <p>Mỗi bài tập được trình bày theo cùng một mạch: mục tiêu → phương pháp → sản phẩm → minh chứng → giới hạn và bài học. Mục lục dưới đây giúp đối chiếu nhanh nội dung với tám tiêu chí trong rubric.</p>
   </div>
   <div class="filters" role="group" aria-label="Lọc bài tập theo nhóm">
     <button type="button" data-filter="all" aria-pressed="true">Tất cả</button>
@@ -88,6 +90,23 @@
       <span class="folder-front"><span class="num">Bài tập 6</span><b>Sử dụng AI có trách nhiệm trong học tập</b><small>Liêm chính học thuật, kiểm chứng</small></span>
     </a></li>
   </ul>
+  <section class="rubric-guide" id="portfolio-architecture" aria-labelledby="rubric-guide-title">
+    <div class="rubric-guide-intro">
+      <p class="section-kicker">BẢN ĐỒ ĐỐI CHIẾU RUBRIC</p>
+      <h2 id="rubric-guide-title">Tìm đúng minh chứng, <span class="title-accent">theo đúng tiêu chí.</span></h2>
+      <p>Portfolio gồm ba trang có vai trò bổ trợ: Giới thiệu trình bày cấu trúc và định hướng; Dự án lưu quy trình và sản phẩm; Tổng kết phân tích sự thay đổi, hạn chế và hướng phát triển. Các liên kết dưới đây đưa người đọc đến nội dung tương ứng.</p>
+    </div>
+    <div class="rubric-map">
+      <a href="index.html#about"><span>01</span><b>Thiết kế &amp; cấu trúc Portfolio</b><small>Hồ sơ, điều hướng, ba trang nội dung và hệ thống tài liệu.</small></a>
+      <a href="#bai-1"><span>02</span><b>Nhiệm vụ 1 · Quản lý tệp</b><small>Cây thư mục, quy tắc đặt tên và thao tác trên Windows.</small></a>
+      <a href="#bai-2"><span>03</span><b>Nhiệm vụ 2 · Tìm kiếm học thuật</b><small>Chiến lược truy vấn, 14 tài liệu và khung đánh giá nguồn.</small></a>
+      <a href="#bai-3"><span>04</span><b>Nhiệm vụ 3 · Viết Prompt</b><small>Ba cấp độ Prompt, ba tác vụ và so sánh đầu ra.</small></a>
+      <a href="#bai-4"><span>05</span><b>Nhiệm vụ 4 · Hợp tác trực tuyến</b><small>Bốn nền tảng, phân công, tiến độ và kết quả điều phối.</small></a>
+      <a href="#bai-5"><span>06</span><b>Nhiệm vụ 5 · Sáng tạo với AI</b><small>Quy trình ba công cụ, bản v1–v2 và phân định đóng góp.</small></a>
+      <a href="#bai-6"><span>07</span><b>Nhiệm vụ 6 · AI có trách nhiệm</b><small>Rủi ro, biện pháp kiểm soát và bảy nguyên tắc cá nhân.</small></a>
+      <a href="reflection.html"><span>08</span><b>Tổng kết &amp; tự đánh giá</b><small>Thay đổi trong cách làm, giới hạn và kế hoạch tiếp theo.</small></a>
+    </div>
+  </section>
 </section>
 
 <div class="reader">
@@ -150,7 +169,13 @@
       </ul>
     </div>
   </div>
-  <p class="note">Cây thư mục ở trên là cấu trúc minh họa đề xuất cho bộ Portfolio; ảnh chụp thực tế nằm ngay bên dưới.</p>
+  <h3>Vì sao cấu trúc này dễ quản lý?</h3>
+  <ul class="principle-list">
+    <li><b>Phân cấp theo mục đích:</b> tách phần giới thiệu, bài tập, sản phẩm gốc, minh chứng và báo cáo để người xem không phải tìm trong một thư mục hỗn hợp.</li>
+    <li><b>Đánh số ở cấp đầu:</b> tiền tố 01–05 giữ thứ tự hiển thị ổn định và giúp nhận diện nhóm tài liệu ngay từ tên thư mục.</li>
+    <li><b>Đặt tên có quy tắc:</b> dùng mã bài, loại tài liệu, chủ đề và phiên bản; tránh tên chung chung như “final”, “new” hoặc “bản cuối 2”.</li>
+    <li><b>Giữ dấu vết phiên bản:</b> lưu bản gốc và bản đã biên tập riêng; chỉ đưa bản được chọn vào khu vực báo cáo hoặc xuất bản.</li>
+  </ul>
   <figure class="figure ">
     <a href="assets/evidence/minh-chung-cau-truc-thu-muc.webp" data-zoom target="_blank" rel="noopener"><img src="assets/evidence/minh-chung-cau-truc-thu-muc.webp" width="1672" height="941" alt="Ảnh chụp File Explorer thể hiện cấu trúc thư mục Portfolio trên ổ D:" loading="lazy"><span class="zoom">Phóng to</span></a>
     <figcaption><strong>Minh chứng thực tế 01.</strong> Ảnh chụp File Explorer tại thư mục PORTFOLIO_NGUYEN_TUAN_HUY trên ổ D:, thể hiện cách phân nhóm hồ sơ thành giới thiệu, sáu bài tập, sản phẩm gốc, minh chứng và báo cáo tổng kết. Các thư mục con được đặt tên không dấu, có số thứ tự để giữ thứ tự truy xuất.</figcaption>
@@ -168,7 +193,21 @@
     <div><dt>Chiến lược tìm kiếm</dt><dd>Báo cáo nêu Google Scholar, trang tạp chí/nhà xuất bản, Crossref, Harvard University Press/JSTOR, ILO, OECD, IMF, WID và UNU-WIDER. Các cụm từ tìm kiếm gồm income inequality, global income distribution, labor share, globalization, top income shares và redistribution.</dd></div>
     <div><dt>Đánh giá nguồn</dt><dd>Tổng hợp 14 tài liệu: 6 bài báo bình duyệt, 2 sách chuyên khảo, 4 báo cáo thể chế và 2 cơ sở dữ liệu mở. Tiêu chí gồm chuyên môn tác giả, uy tín xuất bản, minh bạch phương pháp, dấu vết học thuật và tính mới.</dd></div>
   </dl>
-  <h3>Chiến lược tìm kiếm có thể kiểm chứng</h3>
+  <div class="metric-row source-metrics" aria-label="Phạm vi tài liệu được tổng hợp">
+    <div><strong>14</strong><b>Tài liệu</b><small>Phạm vi tuyển chọn trong báo cáo.</small></div>
+    <div><strong>06</strong><b>Bài báo bình duyệt</b><small>Các nghiên cứu học thuật.</small></div>
+    <div><strong>02</strong><b>Sách chuyên khảo</b><small>Bổ sung khung lý thuyết.</small></div>
+    <div><strong>06</strong><b>Nguồn thể chế &amp; dữ liệu</b><small>4 báo cáo và 2 cơ sở dữ liệu mở.</small></div>
+  </div>
+  <h3>Khung đánh giá chất lượng nguồn</h3>
+  <div class="criteria-grid">
+    <article><b>01 · Tác giả</b><p>Kiểm tra chuyên môn, đơn vị công tác và dấu vết học thuật.</p></article>
+    <article><b>02 · Xuất bản</b><p>Xem xét uy tín tạp chí, nhà xuất bản hoặc tổ chức phát hành.</p></article>
+    <article><b>03 · Phương pháp</b><p>Đọc dữ liệu, phạm vi mẫu, cách đo lường và giả định nghiên cứu.</p></article>
+    <article><b>04 · Dấu vết học thuật</b><p>Tham khảo trích dẫn và mức độ được sử dụng, không coi số trích dẫn là tiêu chí duy nhất.</p></article>
+    <article><b>05 · Tính mới</b><p>Đối chiếu thời điểm công bố với câu hỏi và phạm vi nghiên cứu.</p></article>
+  </div>
+  <h3>Bộ toán tử hỗ trợ thu hẹp truy vấn</h3>
   <table class="ops">
     <thead><tr><th scope="col">Toán tử</th><th scope="col">Mẫu truy vấn</th><th scope="col">Mục đích</th></tr></thead>
     <tbody>
@@ -180,10 +219,9 @@
     </tbody>
   </table>
   <figure class="figure ">
-    <a href="assets/evidence/minh-chung-google-scholar-5-toan-tu.webp" data-zoom target="_blank" rel="noopener"><img src="assets/evidence/minh-chung-google-scholar-5-toan-tu.webp" width="1672" height="941" alt="Ảnh minh chứng chiến lược tìm kiếm trên Google Scholar với năm toán tử site, filetype, intitle, cụm từ chính xác và dấu trừ" loading="lazy"><span class="zoom">Phóng to</span></a>
-    <figcaption><strong>Minh chứng thực tế 02.</strong> Ảnh tổng hợp kết quả Google Scholar cho năm cách truy vấn: <code>site:</code>, <code>filetype:</code>, <code>intitle:</code>, dấu ngoặc kép và dấu trừ. Ảnh thể hiện ví dụ truy vấn, kết quả hiển thị tại thời điểm chụp và nhận xét về mục đích lọc thông tin.</figcaption>
-  </figure>
-  <p class="note">Ảnh chụp là minh chứng trực quan cho các ví dụ truy vấn. Khi cần tái lập kết quả, hãy chạy lại truy vấn vì số lượng và thứ tự tài liệu trên Google Scholar có thể thay đổi theo thời gian và tài khoản/khu vực tìm kiếm.</p>
+    <a href="assets/evidence/minh-chung-google-scholar-5-toan-tu.webp" data-zoom target="_blank" rel="noopener"><img src="assets/evidence/minh-chung-google-scholar-5-toan-tu.webp" width="1672" height="941" alt="Đồ họa minh họa năm cách đặt truy vấn: site, filetype, intitle, cụm từ chính xác và dấu trừ" loading="lazy"><span class="zoom">Phóng to</span></a>
+</figure>
+<div class="research-takeaway"><b>Kết luận phương pháp</b><p>Báo cáo giới hạn phạm vi bằng chứng ở giai đoạn 1990–2024 và ghi nhận ngày đối chiếu tài liệu là 25/10/2026. Các kết quả được phân biệt theo bất bình đẳng giữa quốc gia, trong quốc gia và tỷ phần thu nhập lao động. Báo cáo nhấn mạnh rằng dữ liệu quan sát và các cách đo khác nhau không đủ để quy mọi biến động cho một nguyên nhân duy nhất hay khẳng định quan hệ nhân quả trong mọi trường hợp.</p></div>
 </article>
 <article class="chapter" id="bai-3">
   <p class="tab">Bài tập 3</p>
@@ -211,6 +249,37 @@
       <dl><dt>Hướng cải tiến</dt><dd>Quy định số lượng, mức độ nhận thức, đáp án, giải thích và phân bố nội dung theo cấu trúc thị trường.</dd><dt>Tiêu chí so sánh</dt><dd>Độ phủ kiến thức, chất lượng phương án nhiễu, giải thích đáp án và khả năng tự kiểm tra.</dd></dl>
     </section>
   </div>
+  <h3>So sánh ba cấp độ Prompt qua ba tác vụ</h3>
+  <div class="prompt-lab">
+    <article class="prompt-case">
+      <div class="prompt-case-head"><span>01 / TÓM TẮT HỌC THUẬT</span><h4>Chính sách tiền tệ mở rộng</h4></div>
+      <div class="prompt-layers">
+        <div><b>Cơ bản</b><p>“Tóm tắt về chính sách tiền tệ mở rộng.”</p></div>
+        <div><b>Cải tiến</b><p>Yêu cầu nêu khái niệm, công cụ thực hiện và tác động dưới dạng gạch đầu dòng.</p></div>
+        <div><b>Nâng cao</b><p>Đặt vai trò giảng viên Kinh tế vĩ mô; giới hạn định nghĩa; phân tích cơ chế qua lãi suất chiết khấu, dự trữ bắt buộc và nghiệp vụ thị trường mở; đánh giá rủi ro lạm phát; yêu cầu kết quả ở dạng bảng.</p></div>
+      </div>
+      <p class="prompt-outcome"><b>Khác biệt quan sát được:</b> từ bản tóm tắt khái quát sang cấu trúc có đối tượng đọc, phạm vi, cơ chế và rủi ro. Prompt nâng cao giúp nội dung có hệ thống hơn, nhưng vẫn cần đối chiếu tài liệu gốc để xác nhận tính chính xác.</p>
+    </article>
+    <article class="prompt-case">
+      <div class="prompt-case-head"><span>02 / GIẢI THÍCH KHÁI NIỆM</span><h4>Độ co giãn của cầu theo giá (PED)</h4></div>
+      <div class="prompt-layers">
+        <div><b>Cơ bản</b><p>“Giải thích độ co giãn của cầu theo giá.”</p></div>
+        <div><b>Cải tiến</b><p>Yêu cầu ví dụ hàng hóa có độ co giãn cao và thấp để so sánh.</p></div>
+        <div><b>Nâng cao</b><p>Đặt vai trò chuyên gia phân tích kinh doanh; cung cấp một ví dụ mẫu về cách giải thích; yêu cầu diễn giải PED và phân tích ảnh hưởng đến quyết định tăng hoặc giảm giá của doanh nghiệp.</p></div>
+      </div>
+      <p class="prompt-outcome"><b>Khác biệt quan sát được:</b> ví dụ mẫu (few-shot) định hình cách giải thích mong muốn; tình huống kinh doanh làm rõ ứng dụng của PED thay vì chỉ dừng ở định nghĩa và công thức.</p>
+    </article>
+    <article class="prompt-case">
+      <div class="prompt-case-head"><span>03 / TỰ KIỂM TRA KIẾN THỨC</span><h4>Thị trường cạnh tranh hoàn hảo</h4></div>
+      <div class="prompt-layers">
+        <div><b>Cơ bản</b><p>Yêu cầu tạo 5 câu trắc nghiệm về thị trường cạnh tranh hoàn hảo.</p></div>
+        <div><b>Cải tiến</b><p>Quy định 4 phương án A–D, đáp án đúng và giải thích ngắn.</p></div>
+        <div><b>Nâng cao</b><p>Đặt vai trò chuyên gia khảo thí; phân bố câu hỏi theo mức Nhớ, Vận dụng và Phân tích; loại bỏ phương án “Tất cả đều đúng/Cả A và B”; yêu cầu giải thích cả đáp án đúng lẫn phương án nhiễu.</p></div>
+      </div>
+      <p class="prompt-outcome"><b>Khác biệt quan sát được:</b> yêu cầu theo Bloom tạo độ phủ nhận thức; giải thích phương án nhiễu giúp người học nhận diện nhầm lẫn thay vì chỉ xem đáp án.</p>
+    </article>
+  </div>
+  <div class="research-takeaway"><b>Mô hình C-R-E-A-T-E đúc kết từ thực nghiệm</b><p><strong>C</strong> – Context &amp; Persona (bối cảnh, vai trò); <strong>R</strong> – Request (yêu cầu và cấu trúc đầu ra theo bước); <strong>E</strong> – Examples (ví dụ mẫu); <strong>A</strong> – Avoidance &amp; Constraints (điều cần tránh và ràng buộc); <strong>T</strong> – Tone &amp; Format (giọng điệu, định dạng); <strong>E</strong> – Evaluate &amp; Iterate (đánh giá và tinh chỉnh). Trong thực hành, yêu cầu AI trình bày câu trả lời theo các bước rõ ràng; không nhầm điều đó với việc có thể quan sát hay xác minh suy nghĩ nội bộ của mô hình.</p></div>
 </article>
 <article class="chapter" id="bai-4">
   <p class="tab">Bài tập 4</p>
@@ -224,13 +293,26 @@
     <div><dt>Quy mô</dt><dd>Báo cáo ghi nhận nhóm 5 thành viên và 120 phản hồi khảo sát.</dd></div>
     <div><dt>Minh chứng &amp; quyền riêng tư</dt><dd>Báo cáo PDF chứa ảnh minh chứng. Trước khi công khai, cần che email, mã định danh, dữ liệu cá nhân người tham gia và đường dẫn nội bộ chưa được phép chia sẻ.</dd></div>
   </dl>
+  <div class="metric-row teamwork-metrics" aria-label="Kết quả điều phối được ghi trong báo cáo">
+    <div><strong>11</strong><b>Thẻ Trello</b><small>31 đầu mục checklist; báo cáo ghi nhận 11/11 thẻ có nhãn và deadline.</small></div>
+    <div><strong>09</strong><b>Kênh Discord</b><small>Được chia theo nhóm thông tin, thảo luận và họp.</small></div>
+    <div><strong>05 + 08</strong><b>Drive</b><small>5 thư mục cấp một và 8 tệp cốt lõi được chia sẻ.</small></div>
+    <div><strong>120/120</strong><b>Phản hồi khảo sát</b><small>Đạt mục tiêu vào 12/11/2026, sớm hơn hạn dự kiến hai ngày.</small></div>
+  </div>
   <h3>Một nhóm — một luồng công việc</h3>
   <ol class="flow">
     <li><b>Trello</b><span>Phân rã 11 đầu việc, checklist và theo dõi tiến độ.</span></li>
     <li><b>Discord</b><span>Trao đổi, điều phối và cập nhật tình hình nhóm.</span></li>
     <li><b>Drive</b><span>Lưu trữ tập trung, phân quyền và quản lý phiên bản.</span></li>
-    <li><b>Docs</b><span>Soạn thảo cộng tác và tổng hợp báo cáo.</span></li>
+    <li><b>Docs</b><span>Soạn thảo cộng tác, xử lý 4 luồng bình luận; báo cáo ghi nhận phản hồi Mục I.1 trong 16 phút.</span></li>
   </ol>
+  <h3>Ba thách thức và cách điều phối xử lý</h3>
+  <div class="challenge-grid">
+    <article><span>THÁCH THỨC 01</span><h4>Thông tin phân mảnh</h4><p>Khi trao đổi trên nhiều nền tảng, thành viên có thể quên cập nhật trạng thái hoặc khó xác định phiên bản mới nhất.</p><b>Giải pháp</b><p>Quy ước Trello là nơi xác nhận trạng thái công việc; Discord dùng để trao đổi và gắn liên kết đến thẻ; Drive lưu tài liệu theo thư mục đã thống nhất.</p></article>
+    <article><span>THÁCH THỨC 02</span><h4>Xung đột phiên bản</h4><p>Nhiều người cùng biên tập có thể gây trùng tệp hoặc không thống nhất ký hiệu biến nghiên cứu.</p><b>Giải pháp</b><p>Phân quyền theo vai trò, dùng Comment để giải quyết khác biệt và chốt phiên bản PDF sau khi thống nhất.</p></article>
+    <article><span>THÁCH THỨC 03</span><h4>Áp lực tiến độ khảo sát</h4><p>Nhóm cần hoàn thành tối thiểu 120 phản hồi trong khoảng thời gian ngắn, đồng thời hạn chế dữ liệu thiếu.</p><b>Giải pháp</b><p>Chia KPI theo mốc, theo dõi tiến độ qua nhóm và kiểm tra chéo dữ liệu sau khi thu thập.</p></article>
+  </div>
+  <p class="note"><strong>Phạm vi minh chứng:</strong> các chỉ số được dẫn theo báo cáo thực hành cá nhân. Trước khi công khai báo cáo đầy đủ, cần rà soát quyền chia sẻ và che thông tin nhận diện của thành viên hoặc người tham gia khảo sát.</p>
 </article>
 <article class="chapter" id="bai-5">
   <p class="tab">Bài tập 5</p>
@@ -251,6 +333,22 @@
   </dl>
   <p class="note"><strong>Lưu ý về dữ liệu:</strong> Các con số hiển thị trên infographic (82%, 73%, 3,2 triệu tấn và mức tiết kiệm ước tính) cần được đối chiếu với nguồn gốc cụ thể trước khi sử dụng như dữ kiện học thuật. Trang này không tự xác nhận độc lập các số liệu đó.</p>
   </div></div>
+  <h3>Quy trình sáng tạo: AI khởi tạo, người học biên tập</h3>
+  <div class="creation-flow">
+    <article><span>GIAI ĐOẠN 01</span><h4>Gemini · Nội dung và ý tưởng</h4><p>Yêu cầu dàn ý infographic khoảng 250 chữ, chia ba phần: thực trạng, lợi ích kinh tế cá nhân và bốn hành động dễ áp dụng. Báo cáo ghi nhận người học rút gọn khoảng 35% phần mô tả, viết lại tiêu đề phụ và thay các số liệu AI gợi ý bằng dữ liệu khảo sát trong nước; nguồn của từng con số vẫn cần được gắn rõ trong sản phẩm.</p></article>
+    <article><span>GIAI ĐOẠN 02</span><h4>DALL·E 3 · Hình minh họa</h4><p>Tạo bốn biến thể minh họa isometric, sau đó điều chỉnh prompt và tạo thêm hai lượt biến thể để khắc phục chi tiết bàn tay. Người học chọn hình phù hợp, tách nền và làm mịn đường biên trước khi đưa vào thiết kế.</p></article>
+    <article><span>GIAI ĐOẠN 03</span><h4>Canva AI · Bố cục và hoàn thiện</h4><p>Magic Design tạo bản trung gian v1. Người học tái thiết kế thành v2 bằng lưới 12 cột, lề an toàn 60 px, cặp font Montserrat Bold và Be Vietnam Pro, đồng thời tự dựng biểu đồ cột so sánh khoản tiết kiệm.</p></article>
+  </div>
+  <h3>Phân định mức độ đóng góp theo báo cáo</h3>
+  <div class="contribution-panel">
+    <div class="contribution-total"><strong>65%</strong><span>Đóng góp cá nhân</span><small>35% phần việc còn lại được báo cáo phân định cho AI.</small></div>
+    <div class="contribution-breakdown">
+      <div><span>Ý tưởng &amp; nội dung chữ</span><b>AI 30% · Cá nhân 70%</b></div>
+      <div><span>Hình ảnh minh họa</span><b>AI 50% · Cá nhân 50%</b></div>
+      <div><span>Bố cục &amp; typography</span><b>AI 25% · Cá nhân 75%</b></div>
+    </div>
+  </div>
+  <p class="note">Tỷ trọng 35% AI – 65% cá nhân là mức tự phân định trong báo cáo dự án, dựa trên các khâu được mô tả; đây không phải thước đo chuẩn hóa hay đánh giá độc lập. Bản v2 được lưu trong báo cáo PDF và ảnh trích xuất ở trên.</p>
 </article>
 <article class="chapter" id="bai-6">
   <p class="tab">Bài tập 6</p>
@@ -263,6 +361,7 @@
     <div><dt>Phạm vi sử dụng AI</dt><dd>ChatGPT hỗ trợ định hướng nghiên cứu, xây dựng cấu trúc, giải thích khái niệm và rà soát lập luận. Người học chủ động lựa chọn tài liệu, kiểm chứng thông tin, đánh giá và hoàn thiện nội dung.</dd></div>
     <div><dt>Minh bạch &amp; kiểm chứng</dt><dd>Báo cáo phân tích liêm chính học thuật, quyền sở hữu trí tuệ, kiểm chứng, phụ thuộc AI và xây dựng 7 nguyên tắc cá nhân.</dd></div>
     <div><dt>Nguyên tắc cá nhân</dt><dd>Sử dụng AI như công cụ hỗ trợ; không giao phó tư duy; kiểm chứng dữ liệu và trích dẫn; minh bạch mức độ hỗ trợ; tôn trọng quyền sở hữu trí tuệ; bảo vệ dữ liệu; chịu trách nhiệm cuối cùng về sản phẩm.</dd></div>
+    <div><dt>Phạm vi khảo sát chính sách</dt><dd>Báo cáo ghi rõ: trong phạm vi tài liệu công khai đã khảo sát, chưa xác định được một văn bản chuyên biệt, thống nhất áp dụng chung cho toàn ĐHQGHN và Trường Đại học Kinh tế. Đây là giới hạn của phạm vi tra cứu, không phải khẳng định rằng hiện không tồn tại quy định nào.</dd></div>
   </dl>
   <h3>Nguyên tắc đi cùng biện pháp kiểm soát</h3>
   <table class="risks">
@@ -276,8 +375,25 @@
       <tr><th scope="row">Phụ thuộc công cụ</th><td>Dùng AI để hỗ trợ; tự giải thích được kết quả và có thể hoàn thành phần cốt lõi không cần AI.</td></tr>
     </tbody>
   </table>
+  <h3>Bảy nguyên tắc cá nhân</h3>
+  <ol class="principles-list">
+    <li><b>Xác định rõ mục đích:</b> dùng AI cho nhiệm vụ phù hợp như gợi ý hướng nghiên cứu, giải thích kiến thức, phản biện hoặc hỗ trợ kỹ thuật.</li>
+    <li><b>Không giao toàn bộ tư duy:</b> tự hình thành quan điểm, lựa chọn luận điểm và chịu trách nhiệm với kết luận.</li>
+    <li><b>Kiểm chứng thông tin quan trọng:</b> đối chiếu số liệu, sự kiện, khái niệm và tài liệu tham khảo với nguồn đáng tin cậy.</li>
+    <li><b>Tôn trọng sở hữu trí tuệ:</b> không sao chép trái phép, không sử dụng tài liệu không xác thực và ghi nhận nguồn được kế thừa.</li>
+    <li><b>Minh bạch việc sử dụng AI:</b> ghi nhận công cụ, mục đích, phạm vi và phần nội dung được hỗ trợ theo yêu cầu học phần.</li>
+    <li><b>Bảo vệ dữ liệu:</b> không đưa thông tin nhạy cảm, tài liệu nội bộ hoặc dữ liệu chưa được phép công bố vào nền tảng không phù hợp.</li>
+    <li><b>Chịu trách nhiệm cuối cùng:</b> chỉ sử dụng nội dung mà bản thân hiểu, đã kiểm tra và có thể giải trình.</li>
+  </ol>
+  <h3>Quy trình kiểm soát khi dùng AI cho bài luận</h3>
+  <ol class="flow ai-flow">
+    <li><b>Tiếp nhận</b><span>Đọc và phân loại gợi ý của ChatGPT.</span></li>
+    <li><b>Kiểm chứng</b><span>Đối chiếu giáo trình, tài liệu học thuật và nguồn chính thống.</span></li>
+    <li><b>Đánh giá &amp; chỉnh sửa</b><span>Loại nội dung sai, trùng lặp hoặc thiếu căn cứ.</span></li>
+    <li><b>Tích hợp &amp; khai báo</b><span>Tự phát triển lập luận và minh bạch phạm vi hỗ trợ.</span></li>
+  </ol>
   <figure class="figure narrow">
-    <a href="assets/generated/infographic-ai-trach-nhiem.webp" data-zoom target="_blank" rel="noopener"><img src="assets/generated/infographic-ai-trach-nhiem.webp" width="1090" height="1200" alt="Infographic Sử dụng AI có trách nhiệm trong học thuật với năm nguyên tắc: xác định mục tiêu, kiểm chứng thông tin, tôn trọng bản quyền, minh bạch sử dụng, chịu trách nhiệm" loading="lazy"><span class="zoom">Phóng to</span></a>
+    <a href="assets/generated/infographic-ai-trach-nhiem.webp" data-zoom target="_blank" rel="noopener"><img src="assets/generated/infographic-ai-trach-nhiem.webp" width="1090" height="1200" alt="Infographic Sử dụng AI có trách nhiệm trong học thuật với các nguyên tắc xác định mục tiêu, kiểm chứng thông tin, tôn trọng bản quyền, minh bạch sử dụng và chịu trách nhiệm" loading="lazy"><span class="zoom">Phóng to</span></a>
     <figcaption>Infographic về sử dụng AI có trách nhiệm trong học thuật — trích từ trang 6 của báo cáo.</figcaption>
   </figure>
 </article>
@@ -288,7 +404,6 @@
     <p class="lead">Bản cấu hình quy trình gửi email chào mừng bằng Google Forms, Sheets, Zapier và Gmail.</p>
     <a class="button" href="assets/du-an-mo-rong-automation-7d.pdf" target="_blank" rel="noopener">Mở báo cáo <small>9 trang</small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a>
   </header>
-  <p class="note">Báo cáo còn yêu cầu xác minh Test step và trạng thái Publish/Turn on; chưa coi đây là hệ thống đang vận hành.</p>
 </article>
 
 <section class="chapter" id="process">
@@ -307,7 +422,7 @@
   <h2>Mọi quá trình đều có dấu vết</h2>
   <p class="lead">Các báo cáo và sản phẩm được lưu theo từng chủ đề, giúp người xem lần theo quá trình từ thực hành đến kết quả.</p>
   <ul class="library">
-    <li><a href="portfolio-tong-hop.pdf" target="_blank" rel="noopener"><span><b>Portfolio tổng hợp</b><small>Bản lưu trữ tổng quan: giới thiệu, sáu dự án, infographic và tự đánh giá</small></span><span class="size">PDF, 4 trang, 0,7 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
+    <li><a href="portfolio-tong-hop.pdf" target="_blank" rel="noopener"><span><b>Portfolio tổng hợp</b><small>Bản lưu trữ tổng quan theo tài liệu PDF hiện có</small></span><span class="size">PDF, 18 trang, 6,7 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
     <li><a href="assets/bai-1-quan-ly-tep-thu-muc.pdf" target="_blank" rel="noopener"><span><b>Bài 1 — Quản lý tệp tin &amp; thư mục</b><small>Hướng dẫn thực hành 12 thao tác trên Windows 11, kèm ảnh minh họa</small></span><span class="size">PDF, 9 trang, 0,4 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
     <li><a href="assets/bai-2-tim-kiem-hoc-thuat.pdf" target="_blank" rel="noopener"><span><b>Bài 2 — Tìm kiếm &amp; đánh giá thông tin</b><small>Bất bình đẳng thu nhập và phân phối thu nhập lao động</small></span><span class="size">PDF, 5 trang, 0,5 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
     <li><a href="assets/bai-3-prompt-hieu-qua.pdf" target="_blank" rel="noopener"><span><b>Bài 3 — Viết Prompt hiệu quả</b><small>Ba tác vụ học tập và so sánh kết quả</small></span><span class="size">PDF, 15 trang, 3,5 MB</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a></li>
@@ -344,13 +459,13 @@
     </nav>
     <a class="back-top" href="#top">Lên đầu trang</a>
   </div>
-  <p class="legal">© 2026 Nguyễn Tuấn Huy. Trường Đại học Kinh tế, ĐHQGHN.</p>
+  <p class="legal">© 2026–2027 Nguyễn Tuấn Huy. Trường Đại học Kinh tế, ĐHQGHN.</p>
 </footer>
 <dialog class="lightbox" id="lightbox" aria-label="Ảnh phóng to">
   <button type="button" class="lightbox-close" autofocus>Đóng</button>
   <div class="lightbox-scroll"><img alt=""></div>
 </dialog>
 <script src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js" defer crossorigin="anonymous"></script>
-<script src="script.js?v=topbar-tour-v4-light-to-dark-20261229" defer></script>
+<script src="script.js?v=guide-dark-to-light-20270102" defer></script>
 </body>
 </html>

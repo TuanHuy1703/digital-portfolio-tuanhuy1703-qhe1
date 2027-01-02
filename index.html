@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nguyễn Tuấn Huy — Digital Portfolio</title>
   <meta name="description" content="Trang giới thiệu Digital Portfolio của Nguyễn Tuấn Huy, sinh viên ngành Kinh tế, Trường Đại học Kinh tế, ĐHQGHN.">
-  <meta name="theme-color" content="#eaf1fb">
+  <meta name="theme-color" content="#081522">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=th20261227">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=th20261227">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,21 +16,23 @@
       const root = document.documentElement;
       root.classList.add("has-js");
       const savedTheme = localStorage.getItem("digital-portfolio-theme-v2");
-      // The guided tour demonstrates the Light -> Dark transition. While the
-      // tour is incomplete, always start in Light Mode, even if an older
-      // visit left Dark Mode saved in localStorage.
-      const tourCompleted = localStorage.getItem("digital-portfolio-topbar-tour-v4") === "completed";
-      const initialTheme = tourCompleted && savedTheme === "dark" ? "dark" : "light";
+      const tourCompleted = localStorage.getItem("digital-portfolio-topbar-tour-v5") === "completed";
+      // The first guided visit starts in Dark Mode. The final, real theme-switch
+      // interaction changes to Light Mode and completes the guide. Afterwards,
+      // the visitor's saved preference is respected on every page.
+      const initialTheme = tourCompleted ? (savedTheme === "dark" ? "dark" : "light") : "dark";
       root.dataset.theme = initialTheme;
-      if (!tourCompleted && savedTheme !== "light") {
-        localStorage.setItem("digital-portfolio-theme-v2", "light");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", initialTheme === "dark" ? "#081522" : "#eaf1fb");
+      if (!tourCompleted && savedTheme !== "dark") {
+        localStorage.setItem("digital-portfolio-theme-v2", "dark");
       }
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         root.classList.add("page-entering");
       }
-    } catch (_) { document.documentElement.dataset.theme = "light"; }
+    } catch (_) { document.documentElement.dataset.theme = "dark"; }
   </script>
-  <link rel="stylesheet" href="styles.css?v=topbar-tour-v3-required-theme-20261229">
+  <link rel="stylesheet" href="styles.css?v=final-liquid-effects-rubric-20270102">
 </head>
 <body id="top">
 <a class="skip" href="#main">Chuyển đến nội dung</a>
@@ -53,7 +55,7 @@
 <section class="hero">
   <div class="hero-copy">
     <h1>Học để hiểu.<br><span class="title-accent">Làm để trưởng thành.</span></h1>
-    <p>Tập hợp hành trình thực hành công nghệ số, khai thác thông tin và ứng dụng trí tuệ nhân tạo trong học tập — từ những thao tác nền tảng đến các sản phẩm có thể sử dụng trong thực tế.</p>
+    <p>Hồ sơ học tập ghi lại cách tôi tổ chức dữ liệu, tìm kiếm bằng chứng, thiết kế yêu cầu cho AI, điều phối công việc nhóm và tạo sản phẩm số. Mỗi nhiệm vụ đều được đặt trong một quy trình có mục tiêu, lựa chọn công cụ, kiểm chứng và tự đánh giá.</p>
     <div class="actions">
       <a class="button" href="projects.html">Khám phá dự án <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
       <a class="link" href="#about">Về tôi</a>
@@ -66,14 +68,28 @@
   <h2>Một người học theo đuổi <span class="title-accent">tư duy thực hành.</span></h2>
   <div class="about-text">
     <p class="lead">Xin chào, tôi là <strong>Nguyễn Tuấn Huy</strong> — sinh viên ngành Kinh tế tại Trường Đại học Kinh tế, ĐHQGHN.</p>
-    <p>Portfolio này ghi lại quá trình tôi tiếp cận và ứng dụng công nghệ số trong học tập: tổ chức dữ liệu, tìm kiếm học thuật, thiết kế câu lệnh cho AI, cộng tác trực tuyến và sáng tạo nội dung số.</p>
-    <p>Tôi xem công nghệ là công cụ mở rộng năng lực cá nhân; giá trị cuối cùng vẫn đến từ khả năng đặt câu hỏi, kiểm chứng thông tin và chịu trách nhiệm với sản phẩm mình tạo ra.</p>
+    <p>Portfolio này ghi lại sáu nhiệm vụ của học phần <strong>Nhập môn Công nghệ số &amp; Ứng dụng trí tuệ nhân tạo</strong>, cùng một dự án mở rộng. Tôi không chỉ lưu sản phẩm cuối mà còn trình bày mục tiêu, cách triển khai, lựa chọn công cụ, giới hạn gặp phải và minh chứng tương ứng.</p>
+    <p>Tôi xem công nghệ là công cụ mở rộng năng lực cá nhân, không phải sự thay thế cho tư duy. Giá trị của mỗi sản phẩm nằm ở việc tôi đặt đúng câu hỏi, lựa chọn phương pháp phù hợp, kiểm chứng thông tin và chịu trách nhiệm với kết quả cuối cùng.</p>
   </div>
   <dl class="profile">
     <div><dt>Lớp học</dt><dd>QH-2026-E Kinh tế 7<span class="profile-subline">QHE 1</span></dd></div>
     <div><dt>Học phần</dt><dd>Nhập môn Công nghệ số &amp; AI</dd></div>
     <div><dt>Trọng tâm</dt><dd>Digital skills, AI literacy</dd></div>
   </dl>
+</section>
+
+<section class="proof-strip" aria-labelledby="proof-title">
+  <div class="proof-heading">
+    <p class="section-kicker">DẤU VẾT THỰC HÀNH</p>
+    <h2 id="proof-title">Một hành trình, <span class="title-accent proof-title-second-line">nhiều lớp minh chứng.</span></h2>
+    <p>Các con số dưới đây được rút từ những báo cáo đính kèm; chúng mô tả phạm vi thực hành, không phải điểm số đánh giá.</p>
+  </div>
+  <div class="proof-grid">
+    <article><strong>06</strong><span>Nhiệm vụ học phần</span><small>Được tổ chức theo từng chủ đề và sản phẩm.</small></article>
+    <article><strong>14</strong><span>Tài liệu học thuật</span><small>Được tổng hợp và đánh giá trong báo cáo tìm kiếm.</small></article>
+    <article><strong>04</strong><span>Công cụ cộng tác</span><small>Trello, Discord, Google Drive và Google Docs.</small></article>
+    <article><strong>07</strong><span>Nguyên tắc sử dụng AI</span><small>Bộ quy tắc cá nhân về trách nhiệm học thuật.</small></article>
+  </div>
 </section>
 
 <section class="works">
@@ -130,9 +146,9 @@
     </nav>
     <a class="back-top" href="#top">Lên đầu trang</a>
   </div>
-  <p class="legal">© 2026 Nguyễn Tuấn Huy. Trường Đại học Kinh tế, ĐHQGHN.</p>
+  <p class="legal">© 2026–2027 Nguyễn Tuấn Huy. Trường Đại học Kinh tế, ĐHQGHN.</p>
 </footer>
 <script src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js" defer crossorigin="anonymous"></script>
-<script src="script.js?v=topbar-tour-v4-light-to-dark-20261229" defer></script>
+<script src="script.js?v=guide-dark-to-light-20270102" defer></script>
 </body>
 </html>

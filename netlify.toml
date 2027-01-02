@@ -1,25 +1,28 @@
-plugins = []
-headers = []
-redirects = []
-
-[functions]
-
-  [functions."*"]
-
 [build]
-publish = "/opt/build/repo"
-publishOrigin = "default"
+  publish = "."
 
-  [build.environment]
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
 
-  [build.processing]
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
 
-    [build.processing.css]
+# PDF.js reads the static documents directly. These headers also permit
+# cross-origin embedding/redirect scenarios without enabling credentials.
+[[headers]]
+  for = "/*.pdf"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cross-Origin-Resource-Policy = "cross-origin"
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
 
-    [build.processing.html]
-
-    [build.processing.images]
-
-    [build.processing.js]
-
-  [build.services]
+[[headers]]
+  for = "/assets/*.pdf"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cross-Origin-Resource-Policy = "cross-origin"
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"

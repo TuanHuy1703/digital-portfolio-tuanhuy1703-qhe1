@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dự án — Nguyễn Tuấn Huy</title>
   <meta name="description" content="Sáu nhiệm vụ thực hành, sản phẩm và minh chứng trong Digital Portfolio của Nguyễn Tuấn Huy.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nguyễn Tuấn Huy — Digital Portfolio">
+  <meta property="og:title" content="Dự án — Nguyễn Tuấn Huy">
+  <meta property="og:description" content="Sáu nhiệm vụ thực hành, dự án mở rộng, quy trình và minh chứng trong Digital Portfolio của Nguyễn Tuấn Huy.">
+  <meta property="og:url" content="https://tuanhuy1703-portfolio.netlify.app/projects.html">
+  <meta property="og:image" content="https://tuanhuy1703-portfolio.netlify.app/assets/avatar-og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="1200">
+  <meta property="og:image:alt" content="Chân dung Nguyễn Tuấn Huy trong bộ vest sẫm màu">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dự án — Nguyễn Tuấn Huy">
+  <meta name="twitter:description" content="Sáu nhiệm vụ thực hành, dự án mở rộng, quy trình và minh chứng trong Digital Portfolio của Nguyễn Tuấn Huy.">
+  <meta name="twitter:image" content="https://tuanhuy1703-portfolio.netlify.app/assets/avatar-og.jpg">
   <meta name="theme-color" content="#081522">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=th20261227">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=th20261227">
@@ -16,10 +30,9 @@
       const root = document.documentElement;
       root.classList.add("has-js");
       const savedTheme = localStorage.getItem("digital-portfolio-theme-v2");
-      const tourCompleted = localStorage.getItem("digital-portfolio-topbar-tour-v5") === "completed";
-      // The first guided visit starts in Dark Mode. The final, real theme-switch
-      // interaction changes to Light Mode and completes the guide. Afterwards,
-      // the visitor's saved preference is respected on every page.
+      const tourCompleted = localStorage.getItem("digital-portfolio-topbar-tour-v7") === "completed";
+      // The guide begins in Dark Mode. Switching to Light Mode on the
+      // final guide step completes the tour; afterwards the saved preference wins.
       const initialTheme = tourCompleted ? (savedTheme === "dark" ? "dark" : "light") : "dark";
       root.dataset.theme = initialTheme;
       const themeColor = document.querySelector('meta[name="theme-color"]');
@@ -30,14 +43,17 @@
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         root.classList.add("page-entering");
       }
-    } catch (_) { document.documentElement.dataset.theme = "dark"; }
+    } catch (_) { document.documentElement.dataset.theme = "light"; }
   </script>
-  <link rel="stylesheet" href="styles.css?v=final-liquid-effects-rubric-20270102">
+  <script type="speculationrules">
+    {"prefetch":[{"source":"list","urls":["./index.html","./projects.html","./reflection.html"],"eagerness":"moderate"}]}
+  </script>
+  <link rel="stylesheet" href="styles.css?v=portfolio-layout-v13-theme-scrollbar-20270102">
 </head>
 <body id="top">
 <a class="skip" href="#main">Chuyển đến nội dung</a>
 <header class="topbar">
-  <a class="brand" href="index.html" aria-label="Nguyễn Tuấn Huy - QHE 1, về trang chủ"><span class="brand-logo-frame"><img class="brand-logo" src="assets/logo.png" alt="" width="1058" height="750"></span><span>Nguyễn Tuấn Huy - QHE 1</span></a>
+  <a class="brand" href="index.html" aria-label="Nguyễn Tuấn Huy - QHE 1, về trang chủ"><span class="brand-logo-frame"><picture class="brand-logo-picture"><source type="image/webp" srcset="assets/logo-160.webp" sizes="61px"><img class="brand-logo" src="assets/logo.png" alt="" width="1058" height="750" decoding="async"></picture></span><span>Nguyễn Tuấn Huy - QHE 1</span></a>
   <nav aria-label="Điều hướng chính">
     <a href="index.html">Giới thiệu</a>
     <a href="projects.html" aria-current="page">Dự án</a>
@@ -58,10 +74,10 @@
     <p>Mỗi bài tập được trình bày theo cùng một mạch: mục tiêu → phương pháp → sản phẩm → minh chứng → giới hạn và bài học. Mục lục dưới đây giúp đối chiếu nhanh nội dung với tám tiêu chí trong rubric.</p>
   </div>
   <div class="filters" role="group" aria-label="Lọc bài tập theo nhóm">
-    <button type="button" data-filter="all" aria-pressed="true">Tất cả</button>
-    <button type="button" data-filter="foundation" aria-pressed="false">Nền tảng số</button>
-    <button type="button" data-filter="research" aria-pressed="false">Nghiên cứu &amp; tư duy</button>
-    <button type="button" data-filter="creation" aria-pressed="false">Sáng tạo &amp; AI</button>
+    <button type="button" data-filter="all" aria-pressed="true">Tất cả <span class="filter-count" aria-hidden="true">6</span></button>
+    <button type="button" data-filter="foundation" aria-pressed="false">Nền tảng số <span class="filter-count" aria-hidden="true">2</span></button>
+    <button type="button" data-filter="research" aria-pressed="false">Nghiên cứu &amp; tư duy <span class="filter-count" aria-hidden="true">2</span></button>
+    <button type="button" data-filter="creation" aria-pressed="false">Sáng tạo &amp; AI <span class="filter-count" aria-hidden="true">2</span></button>
   </div>
   <p class="sr-only" id="filterStatus" role="status"></p>
   <ul class="folders" id="projectGrid">
@@ -111,6 +127,11 @@
 
 <div class="reader">
   <nav class="index" aria-label="Mục lục dự án">
+    <div class="index-reading-progress" aria-hidden="true">
+      <span class="index-reading-value">0%</span>
+      <span class="index-reading-track"><i></i></span>
+      <span class="index-reading-label">Đã đọc</span>
+    </div>
     <ol>
       <li><a href="#bai-1"><span class="num">1</span>Tệp &amp; thư mục</a></li>
       <li><a href="#bai-2"><span class="num">2</span>Tìm kiếm học thuật</a></li>
@@ -323,7 +344,7 @@
   </header>
   <div class="split showcase" id="showcase">
   <figure class="figure ">
-    <a href="assets/generated/infographic-page6.png" data-zoom target="_blank" rel="noopener"><img src="assets/generated/infographic-page6.png" width="993" height="1404" alt="Infographic Tiêu dùng xanh và Kinh tế tuần hoàn trong giới trẻ Việt Nam, phiên bản hoàn chỉnh v2" loading="lazy"><span class="zoom">Phóng to</span></a>
+    <a href="assets/generated/infographic-page6.webp" data-zoom target="_blank" rel="noopener"><picture><source type="image/webp" srcset="assets/generated/infographic-page6.webp"><img src="assets/generated/infographic-page6.png" width="993" height="1404" alt="Infographic Tiêu dùng xanh và Kinh tế tuần hoàn trong giới trẻ Việt Nam, phiên bản hoàn chỉnh v2" loading="lazy" decoding="async"></picture><span class="zoom">Phóng to</span></a>
     <figcaption>Infographic v2, bản hoàn chỉnh — trích từ Hình 6, trang 6 của báo cáo gốc.</figcaption>
   </figure>
   <div><dl class="facts">
@@ -404,6 +425,20 @@
     <p class="lead">Bản cấu hình quy trình gửi email chào mừng bằng Google Forms, Sheets, Zapier và Gmail.</p>
     <a class="button" href="assets/du-an-mo-rong-automation-7d.pdf" target="_blank" rel="noopener">Mở báo cáo <small>9 trang</small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></a>
   </header>
+  <h3>Luồng tự động hóa bốn bước</h3>
+  <ol class="flow automation-flow">
+    <li><b>Google Forms</b><span>Thu thập thông tin đăng ký qua biểu mẫu.</span></li>
+    <li><b>Google Sheets</b><span>Tập trung dữ liệu phản hồi trong bảng tính.</span></li>
+    <li><b>Zapier</b><span>Kết nối dữ liệu mới với hành động tự động tiếp theo.</span></li>
+    <li><b>Gmail</b><span>Gửi email chào mừng theo quy trình đã thiết lập.</span></li>
+  </ol>
+  <dl class="facts automation-facts">
+    <div><dt>Mục tiêu</dt><dd>Chuẩn hóa bước tiếp nhận thông tin và tự động hóa email chào mừng cho thành viên mới.</dd></div>
+    <div><dt>Chuỗi xử lý</dt><dd>Biểu mẫu Google Forms → dữ liệu Google Sheets → kích hoạt Zapier → gửi email bằng Gmail.</dd></div>
+    <div><dt>Vai trò công cụ</dt><dd>Forms đảm nhiệm đầu vào; Sheets lưu trữ dữ liệu; Zapier kết nối các bước; Gmail là kênh gửi thông điệp đầu ra.</dd></div>
+    <div><dt>Minh chứng</dt><dd>Báo cáo dự án mở rộng gồm 9 trang, trình bày cấu hình quy trình Club Welcome Automation.</dd></div>
+  </dl>
+  <p class="note">Giá trị của quy trình nằm ở việc liên kết các công cụ thành một chuỗi xử lý có thể theo dõi, thay vì thực hiện từng thao tác gửi email thủ công.</p>
 </article>
 
 <section class="chapter" id="process">
@@ -461,11 +496,66 @@
   </div>
   <p class="legal">© 2026–2027 Nguyễn Tuấn Huy. Trường Đại học Kinh tế, ĐHQGHN.</p>
 </footer>
+<dialog class="pdf-preview-dialog" id="pdf-preview" aria-labelledby="pdf-preview-title">
+  <section class="pdf-reader-shell">
+    <header class="pdf-reader-header">
+      <div class="pdf-reader-identity">
+        <span class="pdf-file-mark" aria-hidden="true">PDF</span>
+        <div class="pdf-reader-heading">
+          <h2 id="pdf-preview-title">Trình đọc tài liệu</h2>
+          <p id="pdf-preview-meta">Đang chuẩn bị tài liệu…</p>
+        </div>
+      </div>
+      <div class="pdf-reader-actions">
+        <a id="pdf-preview-open" href="#" target="_blank" rel="noopener">Mở bản gốc <span aria-hidden="true">↗</span></a>
+        <a id="pdf-preview-download" href="#" download>Tải PDF <span aria-hidden="true">↓</span></a>
+        <button type="button" class="pdf-preview-close" aria-label="Đóng trình đọc PDF">Đóng <span aria-hidden="true">×</span></button>
+      </div>
+    </header>
+    <div class="pdf-reader-toolbar" role="toolbar" aria-label="Điều khiển tài liệu PDF">
+      <div class="pdf-page-controls">
+        <button type="button" id="pdf-page-prev" class="pdf-tool-button" aria-label="Trang trước" disabled>‹</button>
+        <label for="pdf-page-number">Trang</label>
+        <input id="pdf-page-number" type="number" min="1" value="1" inputmode="numeric" aria-label="Số trang hiện tại">
+        <span class="pdf-page-total">/ <span id="pdf-page-count">—</span></span>
+        <button type="button" id="pdf-page-next" class="pdf-tool-button" aria-label="Trang tiếp theo" disabled>›</button>
+      </div>
+      <span class="pdf-toolbar-separator" aria-hidden="true"></span>
+      <div class="pdf-zoom-controls">
+        <button type="button" id="pdf-zoom-out" class="pdf-tool-button" aria-label="Thu nhỏ" disabled>−</button>
+        <output id="pdf-zoom-value" aria-live="polite">100%</output>
+        <button type="button" id="pdf-zoom-in" class="pdf-tool-button" aria-label="Phóng to" disabled>+</button>
+        <button type="button" id="pdf-fit-width" class="pdf-fit-button" disabled>Vừa chiều ngang</button>
+      </div>
+      <span class="pdf-reader-spacer"></span>
+      <span class="pdf-reader-engine">PDF.js · Viewer tích hợp</span>
+    </div>
+    <main class="pdf-reader-viewport" id="pdf-reader-viewport" aria-label="Nội dung tài liệu">
+      <div class="pdf-reader-loading" id="pdf-reader-loading" role="status" aria-live="polite">
+        <span class="pdf-loading-spinner" aria-hidden="true"></span>
+        <strong>Đang tải tài liệu</strong>
+        <span>Trang PDF sẽ xuất hiện tại đây.</span>
+      </div>
+      <div class="pdf-reader-error" id="pdf-reader-error" role="alert" hidden>
+        <strong>Không thể hiển thị tài liệu</strong>
+        <p id="pdf-reader-error-message">Bạn vẫn có thể mở PDF gốc trong tab mới hoặc tải về.</p>
+        <button type="button" class="pdf-reader-retry" id="pdf-reader-retry">Thử tải lại</button>
+      </div>
+      <div class="pdf-canvas-stage" id="pdf-canvas-stage" hidden>
+        <canvas id="pdf-reader-canvas" aria-label="Trang PDF đang xem"></canvas>
+      </div>
+    </main>
+    <footer class="pdf-reader-footer">
+      <span id="pdf-reader-status">Sẵn sàng mở tài liệu</span>
+      <span>Nguyễn Tuấn Huy · Digital Portfolio</span>
+    </footer>
+  </section>
+</dialog>
 <dialog class="lightbox" id="lightbox" aria-label="Ảnh phóng to">
   <button type="button" class="lightbox-close" autofocus>Đóng</button>
   <div class="lightbox-scroll"><img alt=""></div>
 </dialog>
 <script src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js" defer crossorigin="anonymous"></script>
-<script src="script.js?v=guide-dark-to-light-20270102" defer></script>
+<script src="script.js?v=portfolio-layout-v13-theme-scrollbar-20270102" defer></script>
 </body>
 </html>

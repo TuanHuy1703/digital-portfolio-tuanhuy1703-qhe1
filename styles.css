@@ -1266,117 +1266,80 @@ html[data-theme="dark"] .topbar{
 }
 
 
-/* Slim, subtle page scrollbar — keep scrolling discoverable and fully usable. */
-html{
+/* Theme-aware scrollbars — synced with the active Light / Dark palette.
+   Keep the selectors scoped to real scroll containers instead of styling
+   every DOM element, so unrelated components do not pay extra style cost. */
+:root{
+  --dp-scrollbar-size:7px;
+  --dp-scrollbar-track:rgba(228,239,250,.34);
+  --dp-scrollbar-thumb:#8fb6d9;
+  --dp-scrollbar-thumb-hover:#6f9fc9;
+  color-scheme:light;
+  scrollbar-color:var(--dp-scrollbar-thumb) var(--dp-scrollbar-track);
   scrollbar-width:thin;
-  scrollbar-color:rgba(83,137,190,.58) transparent;
 }
-html::-webkit-scrollbar{
-  width:7px;
-  height:7px;
-}
-html::-webkit-scrollbar-track{
-  background:transparent;
-}
-html::-webkit-scrollbar-thumb{
-  border:2px solid transparent;
-  border-radius:999px;
-  background:linear-gradient(180deg,rgba(126,181,232,.72),rgba(69,126,184,.58));
-  background-clip:padding-box;
-}
-html::-webkit-scrollbar-thumb:hover{
-  background:linear-gradient(180deg,rgba(126,181,232,.94),rgba(69,126,184,.82));
-  background-clip:padding-box;
-}
-html::-webkit-scrollbar-corner{background:transparent}
-
-/* Dark mode scrollbar: use a deeper blue-steel thumb so it does not
-   keep the pale Light Mode appearance against the navy canvas. */
 html[data-theme="dark"]{
-  scrollbar-color:rgba(61,96,130,.82) transparent;
+  --dp-scrollbar-track:#071522;
+  --dp-scrollbar-thumb:#344e68;
+  --dp-scrollbar-thumb-hover:#496986;
+  color-scheme:dark;
+  scrollbar-color:var(--dp-scrollbar-thumb) var(--dp-scrollbar-track);
 }
-html[data-theme="dark"]::-webkit-scrollbar-track{
-  background:transparent;
+html[data-theme="light"]{
+  --dp-scrollbar-track:rgba(228,239,250,.34);
+  --dp-scrollbar-thumb:#8fb6d9;
+  --dp-scrollbar-thumb-hover:#6f9fc9;
+  color-scheme:light;
+  scrollbar-color:var(--dp-scrollbar-thumb) var(--dp-scrollbar-track);
 }
-html[data-theme="dark"]::-webkit-scrollbar-thumb{
-  background:linear-gradient(180deg,rgba(73,111,148,.84),rgba(36,66,96,.9));
-  background-clip:padding-box;
-}
-html[data-theme="dark"]::-webkit-scrollbar-thumb:hover{
-  background:linear-gradient(180deg,rgba(100,142,180,.94),rgba(48,83,117,.96));
-  background-clip:padding-box;
-}
-@media(max-width:760px){
-  html::-webkit-scrollbar{width:4px;height:4px}
-}
-
-
-/* Explicit theme-aware scrollbar palette. Apply to the root viewport and
-   nested scroll containers so Chromium/Firefox do not retain the light palette. */
-:root {
-  --dp-scrollbar-size: 7px;
-  --dp-scrollbar-track: rgba(228, 239, 250, .34);
-  --dp-scrollbar-thumb: #8fb6d9;
-  --dp-scrollbar-thumb-hover: #6f9fc9;
-  color-scheme: light;
-  scrollbar-color: var(--dp-scrollbar-thumb) var(--dp-scrollbar-track) !important;
-  scrollbar-width: thin !important;
-}
-html[data-theme="dark"] {
-  --dp-scrollbar-track: #071522;
-  --dp-scrollbar-thumb: #344e68;
-  --dp-scrollbar-thumb-hover: #496986;
-  color-scheme: dark !important;
-  scrollbar-color: var(--dp-scrollbar-thumb) var(--dp-scrollbar-track) !important;
-}
-html[data-theme="light"] {
-  --dp-scrollbar-track: rgba(228, 239, 250, .34);
-  --dp-scrollbar-thumb: #8fb6d9;
-  --dp-scrollbar-thumb-hover: #6f9fc9;
-  color-scheme: light !important;
-  scrollbar-color: var(--dp-scrollbar-thumb) var(--dp-scrollbar-track) !important;
-}
-html, body, * {
-  scrollbar-color: var(--dp-scrollbar-thumb) var(--dp-scrollbar-track) !important;
-  scrollbar-width: thin !important;
+html,body,.pdf-reader-viewport,.lightbox-scroll,.tree{
+  scrollbar-color:var(--dp-scrollbar-thumb) var(--dp-scrollbar-track);
+  scrollbar-width:thin;
 }
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
-*::-webkit-scrollbar {
-  width: var(--dp-scrollbar-size) !important;
-  height: var(--dp-scrollbar-size) !important;
+.pdf-reader-viewport::-webkit-scrollbar,
+.lightbox-scroll::-webkit-scrollbar,
+.tree::-webkit-scrollbar{
+  width:var(--dp-scrollbar-size);
+  height:var(--dp-scrollbar-size);
 }
 html::-webkit-scrollbar-track,
 body::-webkit-scrollbar-track,
-*::-webkit-scrollbar-track {
-  background: var(--dp-scrollbar-track) !important;
-  border: 0 !important;
-  box-shadow: none !important;
+.pdf-reader-viewport::-webkit-scrollbar-track,
+.lightbox-scroll::-webkit-scrollbar-track,
+.tree::-webkit-scrollbar-track{
+  background:var(--dp-scrollbar-track);
+  border:0;
+  box-shadow:none;
 }
 html::-webkit-scrollbar-thumb,
 body::-webkit-scrollbar-thumb,
-*::-webkit-scrollbar-thumb {
-  background: var(--dp-scrollbar-thumb) !important;
-  background-image: none !important;
-  border: 2px solid var(--dp-scrollbar-track) !important;
-  border-radius: 999px !important;
-  background-clip: padding-box !important;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important;
+.pdf-reader-viewport::-webkit-scrollbar-thumb,
+.lightbox-scroll::-webkit-scrollbar-thumb,
+.tree::-webkit-scrollbar-thumb{
+  background:var(--dp-scrollbar-thumb);
+  border:2px solid var(--dp-scrollbar-track);
+  border-radius:999px;
+  background-clip:padding-box;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
 }
 html::-webkit-scrollbar-thumb:hover,
 body::-webkit-scrollbar-thumb:hover,
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--dp-scrollbar-thumb-hover) !important;
-  background-image: none !important;
+.pdf-reader-viewport::-webkit-scrollbar-thumb:hover,
+.lightbox-scroll::-webkit-scrollbar-thumb:hover,
+.tree::-webkit-scrollbar-thumb:hover{
+  background:var(--dp-scrollbar-thumb-hover);
+  background-clip:padding-box;
 }
 html::-webkit-scrollbar-corner,
 body::-webkit-scrollbar-corner,
-*::-webkit-scrollbar-corner {
-  background: var(--dp-scrollbar-track) !important;
+.pdf-reader-viewport::-webkit-scrollbar-corner,
+.lightbox-scroll::-webkit-scrollbar-corner,
+.tree::-webkit-scrollbar-corner{
+  background:var(--dp-scrollbar-track);
 }
-@media (max-width: 760px) {
-  :root { --dp-scrollbar-size: 4px; }
-}
+@media(max-width:760px){:root{--dp-scrollbar-size:4px}}
 
 
 /* ================================================================
@@ -1665,11 +1628,11 @@ html[data-theme="dark"] .case .lesson{
 /* Scroll reveal: opacity + a short vertical offset only; no layout dimensions change. */
 @media (prefers-reduced-motion:no-preference){
   .scroll-in{
-    opacity:0;transform:translate3d(0,20px,0);filter:blur(2px);
-    transition:opacity .68s cubic-bezier(.2,.78,.2,1),transform .68s cubic-bezier(.2,.78,.2,1),filter .68s ease;
-    transition-delay:var(--scroll-in-delay,0ms);will-change:opacity,transform,filter;
+    opacity:0;transform:translate3d(0,20px,0);
+    transition:opacity .68s cubic-bezier(.2,.78,.2,1),transform .68s cubic-bezier(.2,.78,.2,1);
+    transition-delay:var(--scroll-in-delay,0ms);
   }
-  .scroll-in.scroll-in-visible{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+  .scroll-in.scroll-in-visible{opacity:1;transform:translate3d(0,0,0)}
   html.is-scrolled .topbar{box-shadow:0 9px 28px rgba(7,24,44,.08)}
   html[data-theme="dark"].is-scrolled .topbar{box-shadow:0 10px 30px rgba(0,0,0,.2)}
 }
@@ -2612,10 +2575,6 @@ html[data-theme="dark"].is-scrolled .topbar {
 
 .theme-guide-actions button{appearance:none;border:0;border-radius:999px;cursor:pointer;font:650 .73rem/1 var(--text);padding:9px 12px;transition:background .18s ease,transform .18s ease,color .18s ease}
 
-.theme-guide-skip{background:transparent;color:#58718a}
-
-.theme-guide-skip:hover{background:rgba(79,131,181,.1);color:#244f78}
-
 .theme-guide-next{background:#1f5e91;color:#fff;box-shadow:0 4px 12px rgba(31,94,145,.2)}
 
 .theme-guide-next:hover{background:#174e7c;transform:translateY(-1px)}
@@ -2637,10 +2596,6 @@ html[data-theme="dark"] .theme-guide-description{color:#b7cbe0}
 html[data-theme="dark"] .theme-guide-footer{border-color:rgba(178,211,244,.14)}
 
 html[data-theme="dark"] .theme-guide-count{color:#91a9c1}
-
-html[data-theme="dark"] .theme-guide-skip{color:#b7cbe0}
-
-html[data-theme="dark"] .theme-guide-skip:hover{background:rgba(125,177,224,.12);color:#e7f3ff}
 
 html[data-theme="dark"] .theme-guide-next{background:#2f78b2;color:#fff}
 
@@ -2878,3 +2833,355 @@ html[data-theme="dark"] .theme-guide-required{color:#8bc7f5}
    The Liquid Glass pointer response remains enabled on all other surfaces. */
 .figure a{cursor:pointer}
 .figure a::before{display:none!important;content:none!important}
+
+
+/* ================================================================
+   PORTFOLIO OPTIMIZATION PATCH — 2027-01-02
+   Selective glass, quick navigation, compact mobile controls and previews.
+   ================================================================ */
+
+/* Content cards sit on the page canvas: use their existing translucent fills
+   without repeatedly sampling and blurring every nested layer while scrolling. */
+.hero-copy,
+.work-list a,
+.turn,
+.folder-front,
+.reader,
+.chapter,
+.tree,
+.bubble,
+.library a,
+.cases,
+.case .lesson,
+.proof-strip,
+.proof-grid article,
+.metric-row>div,
+.criteria-grid article,
+.prompt-case,
+.challenge-grid article,
+.creation-flow article,
+.contribution-panel,
+.contribution-total,
+.contribution-breakdown>div,
+.principles-list li,
+.reflection-skill-grid article,
+.reflect-lead-card,
+.turn-action-panel,
+.filters button{
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+
+/* Floating UI keeps its own glass treatment in the original component rules. */
+
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:portfolio-crossfade-out .18s ease both}
+::view-transition-new(root){animation:portfolio-crossfade-in .24s ease both}
+@keyframes portfolio-crossfade-out{to{opacity:0}}
+@keyframes portfolio-crossfade-in{from{opacity:0}to{opacity:1}}
+/* The nav pill stays in the normal nav stacking context; do not create a
+   separate View Transition snapshot for it, which can flash as a square on theme change. */
+.topbar nav>.nav-pill-indicator{view-transition-name:none!important}
+
+.brand-logo-picture{display:block;width:100%;height:100%}
+.brand-logo-picture img{width:100%;height:100%}
+.portrait-picture{display:contents}
+
+/* Compact counts remain secondary to the filter label. */
+.filter-count{
+  display:inline-grid;place-items:center;min-width:1.28rem;height:1.28rem;margin-left:.22rem;padding:0 .28rem;
+  border:1px solid currentColor;border-radius:999px;font:700 .68rem/1 var(--text);opacity:.76;
+}
+.filters button[aria-pressed="true"] .filter-count{border-color:rgba(255,255,255,.38);color:#fff;opacity:1}
+
+/* Reading progress runs vertically beside the sticky desktop index. */
+.index{display:grid;grid-template-columns:1.35rem minmax(0,1fr);align-items:start;column-gap:.65rem}
+.index-reading-progress{
+  position:sticky;top:calc(var(--bar) + 1.6rem);display:grid;justify-items:center;gap:.45rem;
+  margin-top:var(--space);color:var(--soft);font:700 .62rem/1 var(--text);font-variant-numeric:tabular-nums;
+}
+.index-reading-value{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--title-accent)}
+.index-reading-track{position:relative;width:3px;height:8.5rem;overflow:hidden;border-radius:999px;background:rgba(105,151,196,.2)}
+.index-reading-track i{position:absolute;inset:0;display:block;border-radius:inherit;background:linear-gradient(180deg,#8bc6f5,#347fbd);transform:scaleY(0);transform-origin:top;transition:transform .18s linear}
+.index-reading-label{writing-mode:vertical-rl;transform:rotate(180deg);font-size:.55rem;letter-spacing:.04em;opacity:.72}
+.index ol{grid-column:2}
+
+/* PDF preview controls are siblings of links, not nested interactive elements. */
+.library>li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:.55rem}
+.library>li>a{min-width:0}
+.pdf-preview-button{
+  align-self:center;min-height:2.55rem;padding:.55rem .8rem;border:1px solid rgba(103,157,211,.3);border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,255,255,.86),rgba(216,234,253,.62));color:#245985;
+  font:600 .76rem/1 var(--text);white-space:nowrap;cursor:pointer;
+  box-shadow:0 5px 15px rgba(30,75,124,.08),inset 0 1px 0 #fff;transition:transform .2s ease,box-shadow .2s ease;
+}
+.pdf-preview-button:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(30,75,124,.13),inset 0 1px 0 #fff}
+html[data-theme="dark"] .pdf-preview-button{color:#d8ecff;border-color:rgba(140,188,232,.25);background:linear-gradient(135deg,rgba(37,72,106,.86),rgba(18,43,68,.86));box-shadow:0 5px 15px rgba(0,0,0,.18),inset 0 1px 0 rgba(215,235,255,.1)}
+.pdf-preview-dialog{
+  width:min(1100px,94vw);height:min(850px,90dvh);max-width:94vw;max-height:90dvh;padding:0;overflow:hidden;
+  border:1px solid rgba(166,202,238,.35);border-radius:22px;background:#f5f9ff;color:#173a5d;
+  box-shadow:0 28px 90px rgba(0,12,28,.42);
+}
+.pdf-preview-dialog::backdrop{background:rgba(3,12,24,.68);backdrop-filter:blur(7px)}
+.pdf-preview-header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.85rem 1.1rem;border-bottom:1px solid rgba(94,143,192,.2)}
+.pdf-preview-header h2{font:650 1rem/1.3 var(--text);letter-spacing:0}
+.pdf-preview-header>div{display:flex;align-items:center;gap:.65rem}
+.pdf-preview-header a{font-size:.8rem;color:#2b6d9f;text-underline-offset:3px}
+.pdf-preview-close{min-height:2.3rem;padding:.4rem .85rem;border:0;border-radius:999px;background:#174d82;color:#fff;font:600 .78rem var(--text);cursor:pointer}
+#pdf-preview-frame{display:block;width:100%;height:calc(100% - 58px);border:0;background:#e9eef5}
+
+/* Mobile: replace the wide slider with a 40px icon-only control. */
+@media(max-width:760px){
+  .index{display:block}
+  .index-reading-progress{display:none}
+  .index ol{grid-column:auto}
+  .topbar nav>.theme-toggle{
+    position:relative;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;margin-left:.28rem;gap:0;
+    flex:0 0 40px;border-radius:50%;justify-content:center;
+  }
+  .theme-switch-track{display:none}
+  .theme-switch-icon{position:absolute;inset:0;margin:auto;width:19px;height:19px;opacity:0;transform:rotate(-35deg) scale(.65)}
+  html[data-theme="light"] .theme-switch-sun{opacity:1;transform:rotate(0) scale(1)}
+  html[data-theme="light"] .theme-switch-moon{opacity:0;transform:rotate(35deg) scale(.65)}
+  html[data-theme="dark"] .theme-switch-sun{opacity:0;transform:rotate(-35deg) scale(.65)}
+  html[data-theme="dark"] .theme-switch-moon{opacity:1;transform:rotate(0) scale(1)}
+  .library>li{gap:.35rem}
+  .pdf-preview-button{padding:.5rem .62rem;font-size:.7rem}
+}
+@media(max-width:420px){
+  .topbar nav a{padding-left:.36rem;padding-right:.36rem;font-size:.82rem}
+  .pdf-preview-button{padding:.45rem .5rem;font-size:.66rem}
+}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  .pdf-preview-button,.index-reading-track i{transition:none}
+}
+
+
+/* Keep blur on genuinely floating controls only. Large content panels are
+   rendered with their existing translucent gradients and inset highlights. */
+.rubric-guide,
+.rubric-map a,
+.profile > div,
+.next dl > div,
+.footer,
+.reflect-head,
+.reflect-lead-card,
+.turn-action-panel,
+.prompt-lab,
+.prompt-outcome,
+.prompt-layers > div,
+.contribution-panel,
+.contribution-total,
+.contribution-breakdown > div,
+.reflection-boundaries,
+.reflection-skill-grid > article {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* At tablet widths the reading index becomes a sticky horizontal strip. */
+@media (max-width: 1000px) {
+  .index { display: block; }
+  .index-reading-progress { display: none; }
+  .index ol { grid-column: auto; }
+}
+
+/* Keep navigation text above its shared glass indicator. Hide the indicator
+   only for the short theme reveal so the browser cannot flash a square snapshot. */
+.topbar nav > .nav-pill-indicator{
+  view-transition-name:none !important;
+  z-index:0 !important;
+}
+.topbar nav > a{z-index:2 !important;}
+.topbar nav > .theme-toggle{z-index:3 !important;}
+html.theme-switching .topbar nav > .nav-pill-indicator{
+  visibility:hidden !important;
+  opacity:0 !important;
+  transition:none !important;
+}
+
+
+/* ---------- Branded PDF.js reader ---------- */
+.pdf-preview-dialog{
+  position:fixed;inset:0;margin:auto;padding:0;overflow:hidden;
+  width:min(1320px,96vw);height:min(920px,94dvh);max-width:96vw;max-height:94dvh;
+  border:1px solid rgba(145,181,218,.32);border-radius:22px;
+  background:#f1f5fa;color:#17304b;box-shadow:0 32px 110px rgba(0,12,28,.5);
+}
+.pdf-preview-dialog::backdrop{background:rgba(2,10,21,.76);backdrop-filter:blur(10px)}
+.pdf-reader-shell{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;background:#f1f5fa;color:#17304b}
+.pdf-reader-header{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;min-height:76px;padding:.85rem 1.25rem;border-bottom:1px solid rgba(97,137,179,.18);background:linear-gradient(115deg,#fff 0%,#f3f8ff 65%,#edf4fc 100%)}
+.pdf-reader-identity{display:flex;align-items:center;gap:.85rem;min-width:0}
+.pdf-file-mark{display:grid;place-items:center;flex:0 0 42px;width:42px;height:48px;border:1px solid rgba(94,143,192,.22);border-radius:11px;background:linear-gradient(150deg,#f7fbff,#dcecff);color:#27689e;font:800 .68rem/1 var(--text);letter-spacing:.04em;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(45,94,143,.08)}
+.pdf-reader-heading{min-width:0}
+.pdf-reader-heading h2{margin:0;max-width:min(52vw,650px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 .98rem/1.3 var(--text);letter-spacing:-.015em;color:#173a5d}
+.pdf-reader-heading p{margin:.22rem 0 0;color:#6b7f95;font:500 .7rem/1.4 var(--text)}
+.pdf-reader-actions{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;flex-wrap:wrap}
+.pdf-reader-actions a,.pdf-preview-close{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:36px;padding:.48rem .78rem;border:1px solid rgba(101,146,192,.2);border-radius:999px;background:rgba(255,255,255,.78);color:#315f88;text-decoration:none;font:650 .72rem/1 var(--text);white-space:nowrap;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.pdf-reader-actions a:hover,.pdf-preview-close:hover{transform:translateY(-1px);background:#fff;border-color:rgba(71,132,190,.42)}
+.pdf-preview-close{background:#173f66;color:#fff;border-color:#173f66;cursor:pointer}
+.pdf-preview-close:hover{background:#235783;color:#fff;border-color:#235783}
+.pdf-reader-toolbar{display:flex;align-items:center;gap:.85rem;min-height:52px;padding:.45rem 1rem;border-bottom:1px solid rgba(97,137,179,.17);background:rgba(249,252,255,.95)}
+.pdf-page-controls,.pdf-zoom-controls{display:flex;align-items:center;gap:.4rem;color:#61768c;font:600 .72rem var(--text);white-space:nowrap}
+.pdf-page-controls input{width:47px;height:30px;padding:.2rem .35rem;border:1px solid rgba(97,137,179,.25);border-radius:8px;background:#fff;color:#183b5e;text-align:center;font:650 .74rem var(--text);font-variant-numeric:tabular-nums;outline:none}
+.pdf-page-controls input:focus{border-color:#5894c8;box-shadow:0 0 0 3px rgba(83,150,207,.13)}
+.pdf-page-total{color:#8495a7;font-variant-numeric:tabular-nums}
+.pdf-tool-button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid rgba(98,144,189,.2);border-radius:8px;background:#fff;color:#315f88;font:600 1.1rem/1 var(--text);cursor:pointer;transition:background .16s ease,border-color .16s ease}
+.pdf-tool-button:hover:not(:disabled){background:#e9f3fd;border-color:rgba(64,128,184,.42)}
+.pdf-tool-button:disabled{opacity:.38;cursor:not-allowed}
+.pdf-toolbar-separator{width:1px;height:24px;background:rgba(97,137,179,.22)}
+.pdf-zoom-controls output{min-width:42px;text-align:center;color:#41617f;font:650 .7rem var(--text);font-variant-numeric:tabular-nums}
+.pdf-fit-button{min-height:30px;padding:.35rem .65rem;border:1px solid rgba(98,144,189,.2);border-radius:8px;background:#fff;color:#496c8e;font:600 .68rem var(--text);cursor:pointer}
+.pdf-fit-button:hover:not(:disabled){background:#e9f3fd;border-color:rgba(64,128,184,.42)}
+.pdf-fit-button:disabled{opacity:.38;cursor:not-allowed}
+.pdf-reader-spacer{flex:1}
+.pdf-reader-engine{color:#91a0af;font:600 .62rem var(--text);letter-spacing:.035em;white-space:nowrap}
+.pdf-reader-viewport{position:relative;display:flex;flex:1;min-height:0;overflow:auto;align-items:flex-start;justify-content:center;padding:28px 28px 38px;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.9),transparent 58%),linear-gradient(145deg,#e8eef5,#e1e8f0 65%,#e8edf4);scrollbar-width:thin;scrollbar-color:var(--dp-scrollbar-thumb) var(--dp-scrollbar-track)}
+.pdf-canvas-stage{display:flex;justify-content:center;align-items:flex-start;min-width:0;max-width:100%;margin:0 auto}
+#pdf-reader-canvas{display:block;max-width:none;background:#fff;border-radius:3px;box-shadow:0 8px 28px rgba(23,48,75,.18),0 1px 3px rgba(23,48,75,.1)}
+.pdf-reader-loading,.pdf-reader-error{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;min-height:230px;margin:auto;padding:2rem;text-align:center;color:#6e8297;font:500 .76rem/1.5 var(--text)}
+.pdf-reader-loading strong,.pdf-reader-error strong{color:#294c6f;font-size:.9rem}
+.pdf-reader-error p{max-width:390px;margin:0;color:#6f8091}
+.pdf-reader-retry{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:.45rem;padding:.48rem .95rem;border:1px solid rgba(62,125,184,.3);border-radius:999px;background:linear-gradient(135deg,#eaf4ff,#fff);color:#24577f;font:700 .72rem/1 var(--text);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.pdf-reader-retry:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(37,91,139,.14);background:#fff}
+html[data-theme="dark"] .pdf-reader-retry{border-color:rgba(130,182,226,.28);background:linear-gradient(135deg,#183a5a,#17314b);color:#d7ecff}
+
+.pdf-loading-spinner{width:32px;height:32px;border:3px solid rgba(75,131,184,.18);border-top-color:#4388bf;border-radius:50%;animation:pdf-spin .8s linear infinite}
+@keyframes pdf-spin{to{transform:rotate(360deg)}}
+.pdf-reader-footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:32px;padding:.35rem 1rem;border-top:1px solid rgba(97,137,179,.15);background:#f8fbfe;color:#8a9aab;font:500 .62rem var(--text)}
+#pdf-reader-status{color:#637d96}
+html[data-theme="dark"] .pdf-preview-dialog{background:#0c1d2f;color:#dcecff;border-color:rgba(116,164,210,.22)}
+html[data-theme="dark"] .pdf-reader-shell{background:#0c1d2f;color:#dcecff}
+html[data-theme="dark"] .pdf-reader-header{background:linear-gradient(115deg,#10243a,#122b45 70%,#10253c);border-color:rgba(130,173,215,.16)}
+html[data-theme="dark"] .pdf-file-mark{background:linear-gradient(150deg,#1c3c5c,#17314d);color:#a8d7ff;border-color:rgba(137,184,229,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-theme="dark"] .pdf-reader-heading h2{color:#e3f1ff}
+html[data-theme="dark"] .pdf-reader-heading p{color:#9ab1c8}
+html[data-theme="dark"] .pdf-reader-actions a{background:rgba(30,60,88,.72);color:#c5e2ff;border-color:rgba(138,182,224,.2)}
+html[data-theme="dark"] .pdf-reader-actions a:hover{background:#244768}
+html[data-theme="dark"] .pdf-preview-close{background:#9acbfa;color:#102941;border-color:#9acbfa}
+html[data-theme="dark"] .pdf-reader-toolbar{background:#10263d;border-color:rgba(130,173,215,.15)}
+html[data-theme="dark"] .pdf-page-controls{color:#a8bfd6}
+html[data-theme="dark"] .pdf-page-controls input,html[data-theme="dark"] .pdf-tool-button{background:#172f49;color:#d6eaff;border-color:rgba(137,184,229,.19)}
+html[data-theme="dark"] .pdf-tool-button:hover:not(:disabled),html[data-theme="dark"] .pdf-fit-button:hover:not(:disabled){background:#244768}
+html[data-theme="dark"] .pdf-zoom-controls output{color:#bdd9f4}
+html[data-theme="dark"] .pdf-fit-button{background:#172f49;color:#c6def6;border-color:rgba(137,184,229,.19)}
+html[data-theme="dark"] .pdf-reader-viewport{background:radial-gradient(ellipse at 50% 0%,rgba(65,104,143,.18),transparent 58%),linear-gradient(145deg,#0b1928,#101f30 65%,#0c1b2b)}
+html[data-theme="dark"] .pdf-reader-footer{background:#0d2033;border-color:rgba(130,173,215,.14);color:#7892ad}
+html[data-theme="dark"] #pdf-reader-status{color:#a0bad3}
+html[data-theme="dark"] .pdf-reader-loading strong,html[data-theme="dark"] .pdf-reader-error strong{color:#dcecff}
+html[data-theme="dark"] .pdf-reader-loading,html[data-theme="dark"] .pdf-reader-error,html[data-theme="dark"] .pdf-reader-error p{color:#9ab1c8}
+@media(max-width:760px){
+  .pdf-preview-dialog{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0;border:0}
+  .pdf-reader-header{align-items:flex-start;gap:.6rem;padding:.72rem .8rem;min-height:66px}
+  .pdf-reader-identity{gap:.55rem}
+  .pdf-file-mark{flex-basis:36px;width:36px;height:42px;font-size:.6rem}
+  .pdf-reader-heading h2{max-width:43vw;font-size:.82rem}
+  .pdf-reader-heading p{font-size:.62rem}
+  .pdf-reader-actions{gap:.28rem}
+  .pdf-reader-actions a,.pdf-preview-close{min-height:32px;padding:.4rem .55rem;font-size:.62rem}
+  .pdf-reader-actions a:first-child{display:none}
+  .pdf-reader-toolbar{flex-wrap:wrap;gap:.42rem;padding:.4rem .65rem;min-height:0}
+  .pdf-page-controls,.pdf-zoom-controls{gap:.28rem}
+  .pdf-tool-button{width:28px;height:28px}
+  .pdf-fit-button{min-height:28px;padding:.3rem .45rem}
+  .pdf-reader-engine{display:none}
+  .pdf-reader-viewport{padding:18px 10px 28px}
+  .pdf-reader-footer{padding:.35rem .7rem;font-size:.56rem}
+}
+@media(max-width:420px){
+  .pdf-reader-actions a:nth-child(2){display:none}
+  .pdf-reader-heading h2{max-width:52vw}
+  .pdf-toolbar-separator{display:none}
+  .pdf-reader-toolbar{justify-content:center}
+  .pdf-reader-spacer{display:none}
+}
+@media(prefers-reduced-motion:reduce){.pdf-loading-spinner{animation:none}}
+
+/* Desktop project index: give labels enough room to stay on one line and
+   center the compact menu within its sidebar without shifting the reader. */
+@media (min-width: 1001px) {
+  .reader {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    column-gap: clamp(1.5rem, 2.5vw, 3rem);
+  }
+
+  .index {
+    grid-template-columns: 1rem minmax(0, 1fr);
+    column-gap: .55rem;
+  }
+
+  .index ol {
+    width: max-content;
+    max-width: 100%;
+    justify-self: center;
+  }
+
+  .index li {
+    min-width: 0;
+  }
+
+  .index a {
+    align-items: center;
+    gap: .65rem;
+    white-space: nowrap;
+  }
+
+  .index .num {
+    flex: 0 0 .95rem;
+    text-align: center;
+  }
+}
+
+/* ---------- Desktop projects reader alignment ---------- */
+@media (min-width: 1001px) {
+  /* Reserve a readable sidebar width so even the longest labels stay on one line. */
+  .reader {
+    grid-template-columns: 17.5rem minmax(0, 1fr) !important;
+    column-gap: clamp(1.75rem, 3vw, 3.5rem) !important;
+  }
+
+  .index {
+    display: grid !important;
+    grid-template-columns: 1rem minmax(0, 1fr) !important;
+    align-items: start;
+    column-gap: .55rem !important;
+  }
+
+  .index-reading-progress {
+    grid-column: 1;
+  }
+
+  .index ol {
+    grid-column: 2;
+    justify-self: center;
+    width: max-content !important;
+    max-width: none !important;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .index li {
+    width: max-content;
+    max-width: none;
+  }
+
+  .index a {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    width: max-content;
+    max-width: none;
+    white-space: nowrap !important;
+  }
+
+  /* Center the detail column in the space to the right of the index. */
+  .chapters {
+    width: min(100%, 64rem);
+    max-width: 64rem;
+    min-width: 0;
+    justify-self: center;
+    margin-inline: auto;
+  }
+}

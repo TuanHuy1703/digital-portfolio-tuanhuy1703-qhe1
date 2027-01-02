@@ -131,8 +131,8 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const topbar = document.querySelector('.topbar');
   if (!topbar) return;
 
-  const completionKey = 'digital-portfolio-topbar-tour-v5';
-  const stepKey = 'digital-portfolio-topbar-tour-step-v5';
+  const completionKey = 'digital-portfolio-topbar-tour-v7';
+  const stepKey = 'digital-portfolio-topbar-tour-step-v7';
   try {
     if (localStorage.getItem(completionKey) === 'completed') return;
   } catch (_) { /* The tour remains usable when storage is unavailable. */ }
@@ -194,16 +194,18 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   card.id = 'topbar-tour-card';
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-modal', 'false');
+  card.setAttribute('aria-labelledby', 'topbar-tour-title');
+  card.setAttribute('aria-describedby', 'topbar-tour-description');
   card.setAttribute('aria-live', 'polite');
   card.innerHTML = `
     <span class="theme-guide-eyebrow"></span>
-    <strong class="theme-guide-title"></strong>
-    <p class="theme-guide-description"></p>
+    <strong class="theme-guide-title" id="topbar-tour-title"></strong>
+    <p class="theme-guide-description" id="topbar-tour-description"></p>
     <div class="theme-guide-footer">
       <span class="theme-guide-count"></span>
       <div class="theme-guide-actions">
         <button class="theme-guide-next" type="button">Tiếp theo <span aria-hidden="true">→</span></button>
-        <span class="theme-guide-required" hidden>Nhấn công tắc để kết thúc</span>
+        <span class="theme-guide-required" hidden>Chuyển sang Light Mode để kết thúc</span>
       </div>
     </div>
   `;
@@ -289,8 +291,8 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     description.textContent = step.description;
     count.textContent = `BƯỚC ${String(bounded + 1).padStart(2, '0')} / ${String(availableSteps.length).padStart(2, '0')}`;
     const isFinalStep = bounded === availableSteps.length - 1;
-    // There is intentionally no finish or skip action. The real theme switch
-    // is the only action that can complete the tour.
+    // There is intentionally no finish, skip or Escape action. The real theme
+    // switch is the only action that completes the guide.
     nextButton.hidden = isFinalStep;
     requiredHint.hidden = !isFinalStep;
     try { localStorage.setItem(stepKey, String(bounded)); } catch (_) { /* In-memory progress still works. */ }
@@ -321,7 +323,6 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function onKeydown(event) {
     if (closed) return;
-    // Escape cannot bypass the required final theme-switch interaction.
     if (event.key === 'Escape' && currentIndex === availableSteps.length - 1) {
       event.preventDefault();
     } else if (event.key === 'ArrowRight') {
@@ -333,12 +334,14 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   nextButton.addEventListener('click', advance);
   document.addEventListener('keydown', onKeydown);
 
-  // The switch keeps its original click handler. This listener runs after it,
-  // so the real Light/Dark change happens before the tour closes. It only
-  // completes the tour after the visitor reaches the final step.
+  // The real theme button is the only completion action. Keep the guide open
+  // until its Dark -> Light change has actually been applied.
   const themeToggle = topbar.querySelector('[data-theme-toggle]');
   if (themeToggle) themeToggle.addEventListener('click', () => {
-    if (currentIndex === availableSteps.length - 1) closeGuide();
+    if (currentIndex !== availableSteps.length - 1) return;
+    window.setTimeout(() => {
+      if (!closed && document.documentElement.dataset.theme === 'light') closeGuide();
+    }, 120);
   });
 
   window.addEventListener('resize', schedulePosition, { passive: true });
@@ -365,6 +368,12 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const items = [...grid.children];
   const status = document.getElementById("filterStatus");
   items.forEach((item, i) => { item.style.viewTransitionName = `folder-${i + 1}`; });
+  buttons.forEach((button) => {
+    const category = button.dataset.filter;
+    const count = category === "all" ? items.length : items.filter((item) => item.dataset.category === category).length;
+    const badge = button.querySelector(".filter-count");
+    if (badge) badge.textContent = String(count);
+  });
 
   const apply = (category) => {
     items.forEach((item) => { item.hidden = category !== "all" && item.dataset.category !== category; });
@@ -385,6 +394,9 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (!list) return;
   const links = [...list.querySelectorAll("a")];
   const chapters = links.map((link) => document.querySelector(link.hash));
+  const reader = document.querySelector(".reader");
+  const meter = document.querySelector(".index-reading-track i");
+  const percent = document.querySelector(".index-reading-value");
   let current = -1;
   let queued = false;
 
@@ -392,7 +404,14 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     queued = false;
     const line = window.innerHeight * 0.35;
     let next = 0;
-    chapters.forEach((chapter, i) => { if (chapter.getBoundingClientRect().top <= line) next = i; });
+    chapters.forEach((chapter, i) => { if (chapter && chapter.getBoundingClientRect().top <= line) next = i; });
+    if (reader && meter && percent) {
+      const bounds = reader.getBoundingClientRect();
+      const total = Math.max(1, bounds.height - window.innerHeight);
+      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.35 - bounds.top) / total));
+      meter.style.transform = `scaleY(${progress.toFixed(4)})`;
+      percent.textContent = `${Math.round(progress * 100)}%`;
+    }
     if (next === current) return;
     current = next;
     links.forEach((link, i) => {
@@ -482,6 +501,324 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   dialog.addEventListener("close", reset);
 })();
 
+/* ---------- Custom PDF reader powered by Mozilla PDF.js ---------- */
+(() => {
+  const dialog = document.getElementById("pdf-preview");
+  const title = document.getElementById("pdf-preview-title");
+  const meta = document.getElementById("pdf-preview-meta");
+  const openLink = document.getElementById("pdf-preview-open");
+  const downloadLink = document.getElementById("pdf-preview-download");
+  const viewport = document.getElementById("pdf-reader-viewport");
+  const loading = document.getElementById("pdf-reader-loading");
+  const errorPanel = document.getElementById("pdf-reader-error");
+  const errorMessage = document.getElementById("pdf-reader-error-message");
+  const stage = document.getElementById("pdf-canvas-stage");
+  const canvas = document.getElementById("pdf-reader-canvas");
+  const pageInput = document.getElementById("pdf-page-number");
+  const pageCount = document.getElementById("pdf-page-count");
+  const pagePrev = document.getElementById("pdf-page-prev");
+  const pageNext = document.getElementById("pdf-page-next");
+  const zoomOut = document.getElementById("pdf-zoom-out");
+  const zoomIn = document.getElementById("pdf-zoom-in");
+  const zoomValue = document.getElementById("pdf-zoom-value");
+  const fitWidth = document.getElementById("pdf-fit-width");
+  const status = document.getElementById("pdf-reader-status");
+  if (!dialog || !canvas || !dialog.showModal) return;
+
+  const PDFJS_VERSION = "6.5.438";
+  // Use independent CDNs so a blocked or unavailable host does not blank the reader.
+  const PDFJS_SOURCES = [
+    {
+      name: "unpkg",
+      module: `https://unpkg.com/pdfjs-dist@${PDFJS_VERSION}/build/pdf.mjs`,
+      worker: `https://unpkg.com/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.mjs`
+    },
+    {
+      name: "jsDelivr",
+      module: `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.mjs`,
+      worker: `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.mjs`
+    },
+    {
+      name: "esm.sh",
+      module: `https://esm.sh/pdfjs-dist@${PDFJS_VERSION}/build/pdf.mjs`,
+      worker: `https://esm.sh/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.mjs`
+    }
+  ];
+  let pdfJsPromise = null;
+  let pdfJsSourceName = "";
+  let lastOpenedPdf = null;
+  let pdfDocument = null;
+  let loadingTask = null;
+  let renderTask = null;
+  let pageNumber = 1;
+  let scale = 1;
+  let fitMode = true;
+  let requestToken = 0;
+
+  const setControlsEnabled = (enabled) => {
+    [pageInput, pagePrev, pageNext, zoomOut, zoomIn, fitWidth].forEach((control) => {
+      if (control) control.disabled = !enabled;
+    });
+  };
+
+  const showLoading = (message = "Đang tải tài liệu") => {
+    loading.hidden = false;
+    loading.querySelector("strong").textContent = message;
+    errorPanel.hidden = true;
+    stage.hidden = true;
+    status.textContent = message;
+    setControlsEnabled(false);
+  };
+
+  const loadPdfJs = () => {
+    if (!pdfJsPromise) {
+      pdfJsPromise = (async () => {
+        const failures = [];
+        for (const source of PDFJS_SOURCES) {
+          try {
+            const pdfjs = await import(source.module);
+            if (typeof pdfjs.getDocument !== "function" || !pdfjs.GlobalWorkerOptions) {
+              throw new Error("CDN không trả về API PDF.js hợp lệ.");
+            }
+            pdfjs.GlobalWorkerOptions.workerSrc = source.worker;
+            pdfJsSourceName = source.name;
+            return pdfjs;
+          } catch (error) {
+            failures.push(`${source.name}: ${error?.message || error}`);
+            console.warn(`PDF.js CDN ${source.name} failed; trying the next source.`, error);
+          }
+        }
+        const error = new Error("Không tải được PDF.js từ các CDN dự phòng. Hãy kiểm tra kết nối Internet hoặc tiện ích chặn nội dung rồi thử lại.");
+        error.details = failures.join(" | ");
+        throw error;
+      })().catch((error) => {
+        pdfJsPromise = null;
+        throw error;
+      });
+    }
+    return pdfJsPromise;
+  };
+
+  // Let PDF.js request the same-origin PDF URL itself. This avoids an extra
+  // browser fetch() step (which can be rejected after host redirects or when
+  // the portfolio is embedded by another site) and enables PDF.js range handling.
+  const normalizePdfUrl = (url) => {
+    const parsed = new URL(url, document.baseURI);
+    parsed.hash = "";
+    return parsed.href;
+  };
+
+  const getDocumentTitle = (link) => {
+    const libraryTitle = link.closest(".library > li")?.querySelector("b")?.textContent;
+    const sectionTitle = link.closest("section")?.querySelector("h2, h3")?.textContent;
+    const text = (libraryTitle || sectionTitle || link.textContent || "Tài liệu PDF")
+      .replace(/\s+/g, " ").trim();
+    return text || "Tài liệu PDF";
+  };
+
+  const renderPage = async (requestedPage = pageNumber) => {
+    if (!pdfDocument) return;
+    const token = requestToken;
+    pageNumber = Math.max(1, Math.min(pdfDocument.numPages, Number(requestedPage) || 1));
+    pageInput.value = String(pageNumber);
+    if (renderTask) {
+      try { renderTask.cancel(); } catch (_) {}
+      renderTask = null;
+    }
+    showLoading("Đang dựng trang " + pageNumber);
+    try {
+      const page = await pdfDocument.getPage(pageNumber);
+      if (token !== requestToken || !dialog.open) return;
+      const baseViewport = page.getViewport({ scale: 1 });
+      if (fitMode) {
+        const availableWidth = Math.max(280, viewport.clientWidth - 72);
+        scale = Math.max(0.45, Math.min(1.35, availableWidth / baseViewport.width));
+      }
+      const pageViewport = page.getViewport({ scale });
+      const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+      const context = canvas.getContext("2d", { alpha: false });
+      canvas.width = Math.ceil(pageViewport.width * outputScale);
+      canvas.height = Math.ceil(pageViewport.height * outputScale);
+      canvas.style.width = Math.ceil(pageViewport.width) + "px";
+      canvas.style.height = Math.ceil(pageViewport.height) + "px";
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      stage.hidden = false;
+      loading.hidden = true;
+      errorPanel.hidden = true;
+      renderTask = page.render({
+        canvasContext: context,
+        viewport: pageViewport,
+        transform: outputScale === 1 ? null : [outputScale, 0, 0, outputScale, 0, 0]
+      });
+      await renderTask.promise;
+      if (token !== requestToken || !dialog.open) return;
+      renderTask = null;
+      pageCount.textContent = String(pdfDocument.numPages);
+      pageInput.max = String(pdfDocument.numPages);
+      pagePrev.disabled = pageNumber <= 1;
+      pageNext.disabled = pageNumber >= pdfDocument.numPages;
+      zoomOut.disabled = scale <= 0.46;
+      zoomIn.disabled = scale >= 2.49;
+      fitWidth.disabled = false;
+      pageInput.disabled = false;
+      zoomValue.textContent = Math.round(scale * 100) + "%";
+      status.textContent = `Đang xem trang ${pageNumber} / ${pdfDocument.numPages}`;
+      meta.textContent = `${pdfDocument.numPages} trang · Tài liệu PDF`;
+    } catch (error) {
+      if (error?.name === "RenderingCancelledException") return;
+      if (token !== requestToken || !dialog.open) return;
+      loading.hidden = true;
+      stage.hidden = true;
+      errorPanel.hidden = false;
+      errorMessage.textContent = "Không thể dựng trang PDF này. Hãy thử mở bản gốc hoặc tải tài liệu về máy.";
+      status.textContent = "Có lỗi khi dựng trang PDF";
+      console.error("PDF rendering failed:", error);
+    }
+  };
+
+  const openPdf = async (url, documentTitle = "Tài liệu PDF") => {
+    if (!url) return;
+    lastOpenedPdf = { url, documentTitle };
+    requestToken += 1;
+    const token = requestToken;
+    pageNumber = 1;
+    scale = 1;
+    fitMode = true;
+    if (renderTask) {
+      try { renderTask.cancel(); } catch (_) {}
+      renderTask = null;
+    }
+    const previousLoadingTask = loadingTask;
+    const previousDocument = pdfDocument;
+    loadingTask = null;
+    pdfDocument = null;
+    if (previousLoadingTask) {
+      try { await previousLoadingTask.destroy(); } catch (_) {}
+    }
+    if (previousDocument) {
+      try { await previousDocument.destroy(); } catch (_) {}
+    }
+    title.textContent = documentTitle;
+    meta.textContent = "Đang chuẩn bị tài liệu…";
+    openLink.href = url;
+    downloadLink.href = url;
+    downloadLink.setAttribute("download", url.split("/").pop().split(/[?#]/)[0] || "document.pdf");
+    pageInput.value = "1";
+    pageCount.textContent = "—";
+    zoomValue.textContent = "100%";
+    showLoading("Đang tải thư viện đọc PDF");
+    if (!dialog.open) dialog.showModal();
+
+    try {
+      const pdfjs = await loadPdfJs();
+      if (token !== requestToken || !dialog.open) return;
+      status.textContent = `Đang tải tài liệu · ${pdfJsSourceName}`;
+      const pdfUrl = normalizePdfUrl(url);
+      loadingTask = pdfjs.getDocument({
+        url: pdfUrl,
+        withCredentials: false,
+        useSystemFonts: true,
+        isEvalSupported: false,
+        disableRange: true,
+        disableStream: true
+      });
+      const loadedDocument = await loadingTask.promise;
+      if (token !== requestToken || !dialog.open) {
+        try { await loadedDocument.destroy(); } catch (_) {}
+        return;
+      }
+      pdfDocument = loadedDocument;
+      meta.textContent = `${pdfDocument.numPages} trang · Đang mở bằng PDF.js`;
+      await renderPage(1);
+    } catch (error) {
+      if (token !== requestToken || !dialog.open) return;
+      loading.hidden = true;
+      stage.hidden = true;
+      errorPanel.hidden = false;
+      const reason = error?.message || "Lỗi không xác định.";
+      const failedUrl = lastOpenedPdf?.url ? normalizePdfUrl(lastOpenedPdf.url) : "";
+      const sameOrigin = failedUrl && new URL(failedUrl).origin === location.origin;
+      const hint = location.protocol === "file:"
+        ? " Bạn đang mở portfolio trực tiếp từ ổ đĩa (file://); trình duyệt chặn PDF.js đọc tệp local. Hãy mở liên kết PDF bằng trình xem mặc định, hoặc chạy website qua http://localhost / deploy lên Netlify để dùng trình đọc tích hợp."
+        : sameOrigin
+          ? " Hãy kiểm tra PDF đã được deploy đúng thư mục và mở URL bản gốc để xác nhận máy chủ đang trả về tệp PDF."
+          : " Tài liệu nằm khác miền; máy chủ cần cho phép CORS (Access-Control-Allow-Origin).";
+      errorMessage.textContent = `${reason}.${hint} Bạn vẫn có thể mở bản gốc trong tab mới hoặc tải PDF về máy.`;
+      status.textContent = reason.startsWith("Không tải được PDF.js") ? "Không thể tải thư viện PDF.js" : "Không thể tải tài liệu PDF";
+      meta.textContent = pdfJsSourceName ? `PDF.js · ${pdfJsSourceName}` : "Không kết nối được thư viện đọc PDF";
+      console.error("PDF loading failed:", error, error?.details || "");
+    }
+  };
+
+  const addTrigger = (link, host) => {
+    // Browsers intentionally block PDF.js from fetching file:// URLs. When the
+    // portfolio is opened by double-clicking index.html, keep the original PDF
+    // anchors untouched so the browser's native PDF viewer handles them.
+    if (location.protocol === "file:") return;
+    if (!link || !host || !/\.pdf(?:$|[?#])/i.test(link.href) || host.querySelector(":scope > .pdf-preview-button")) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pdf-preview-button";
+    button.textContent = "Xem tài liệu";
+    button.setAttribute("aria-label", `Xem tài liệu: ${getDocumentTitle(link)}`);
+    button.addEventListener("click", () => openPdf(link.href, getDocumentTitle(link)));
+    host.append(button);
+  };
+
+  document.querySelectorAll(".library > li").forEach((item) => addTrigger(item.querySelector("a[href]"), item));
+  // The expanded project already has a primary "Mở báo cáo" action.
+  // Do not inject a second "Xem tài liệu" button beside it.
+
+  // Keep direct PDF links functional while opening them in the branded reader.
+  document.addEventListener("click", (event) => {
+    // Under file://, let target="_blank" PDF links open in the native viewer.
+    // PDF.js fetch/XHR cannot reliably read local file URLs due browser security.
+    if (location.protocol === "file:") return;
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a[href]");
+    if (!link || link.hasAttribute("download")) return;
+    const url = new URL(link.href, location.href);
+    if (!/\.pdf$/i.test(url.pathname) || url.origin !== location.origin) return;
+    event.preventDefault();
+    openPdf(url.href, getDocumentTitle(link));
+  });
+
+  pagePrev.addEventListener("click", () => renderPage(pageNumber - 1));
+  pageNext.addEventListener("click", () => renderPage(pageNumber + 1));
+  pageInput.addEventListener("change", () => renderPage(pageInput.value));
+  pageInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") { event.preventDefault(); renderPage(pageInput.value); pageInput.blur(); }
+  });
+  zoomOut.addEventListener("click", () => { fitMode = false; scale = Math.max(0.45, scale - 0.15); renderPage(pageNumber); });
+  zoomIn.addEventListener("click", () => { fitMode = false; scale = Math.min(2.5, scale + 0.15); renderPage(pageNumber); });
+  fitWidth.addEventListener("click", () => { fitMode = true; renderPage(pageNumber); });
+  dialog.querySelector(".pdf-preview-close")?.addEventListener("click", () => dialog.close());
+  dialog.querySelector("#pdf-reader-retry")?.addEventListener("click", () => {
+    if (lastOpenedPdf) openPdf(lastOpenedPdf.url, lastOpenedPdf.documentTitle);
+  });
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener("close", () => {
+    requestToken += 1;
+    if (renderTask) { try { renderTask.cancel(); } catch (_) {} renderTask = null; }
+    const closingLoadingTask = loadingTask;
+    const closingDocument = pdfDocument;
+    loadingTask = null;
+    pdfDocument = null;
+    if (closingLoadingTask) closingLoadingTask.destroy().catch(() => {});
+    if (closingDocument) closingDocument.destroy().catch(() => {});
+    canvas.width = 0;
+    canvas.height = 0;
+    showLoading("Đang chuẩn bị tài liệu");
+  });
+  window.addEventListener("resize", () => {
+    if (dialog.open && pdfDocument && fitMode) {
+      window.clearTimeout(window.__pdfFitResize);
+      window.__pdfFitResize = window.setTimeout(() => renderPage(pageNumber), 160);
+    }
+  }, { passive: true });
+})();
+
 /* ---------- Deep links such as projects.html#library ----------
    Wait until fonts and the initial document layout are ready before scrolling.
    This is especially useful when arriving from another portfolio page. */
@@ -510,90 +847,80 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   else window.addEventListener("load", settleTarget, { once: true });
 })();
 
-/* ---------- Material Liquid Glass: inertia-driven specular highlight ----------
-   The specular light glides toward the pointer with frame-rate-independent
-   smoothing and fades out organically on leave. Touch and reduced-motion users
-   get the same glass surfaces without pointer tracking. */
+/* ---------- Material Liquid Glass: delegated, single-frame pointer highlight ----------
+   One delegated pointer pipeline updates only the surface currently under the
+   cursor. Coordinates are measured from the live viewport rect, so scrolling
+   while moving the pointer cannot leave the specular highlight offset. */
 (() => {
   if (reduceMotion.matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  const surfaces = document.querySelectorAll(
+
+  const surfaceSelector =
     ".hero-copy, .work-list a, .turn, .folder-front, .filters button, .chapter, .tree, .library a, .case .lesson, .reflect-lead-card, .turn-action-panel, .button, .theme-toggle, .topbar nav a, .index a, .back-top, .footer-links a, .profile > div, " +
-    ".rubric-guide, .rubric-guide-intro, .rubric-map a, .proof-heading, .proof-grid article, .metric-row > div, .criteria-grid article, .prompt-case, .prompt-lab, .prompt-outcome, .prompt-layers > div, .challenge-grid article, .creation-flow article, .contribution-panel, .contribution-total, .contribution-breakdown > div, .principles-list li, .reflection-skill-grid article, .reflection-boundaries, .next dl>div"
-  );
+    ".rubric-guide, .rubric-guide-intro, .rubric-map a, .proof-heading, .proof-grid article, .metric-row > div, .criteria-grid article, .prompt-case, .prompt-lab, .prompt-outcome, .prompt-layers > div, .challenge-grid article, .creation-flow article, .contribution-panel, .contribution-total, .contribution-breakdown > div, .principles-list li, .reflection-skill-grid article, .reflection-boundaries, .next dl>div";
   const newGlassSurfaces = ".rubric-guide, .rubric-guide-intro, .rubric-map a, .proof-heading, .proof-grid article, .metric-row > div, .criteria-grid article, .prompt-case, .prompt-lab, .prompt-outcome, .prompt-layers > div, .challenge-grid article, .creation-flow article, .contribution-panel, .contribution-total, .contribution-breakdown > div, .principles-list li, .reflection-skill-grid article, .reflection-boundaries, .next dl>div";
-  surfaces.forEach((surface) => {
-    if (surface.matches(newGlassSurfaces)) surface.classList.add("pointer-glass");
-    let box = null;
-    let frame = 0;
-    let last = 0;
-    let x = 50, y = 20, alpha = 0;
-    let targetX = 50, targetY = 20, targetAlpha = 0;
+  document.querySelectorAll(newGlassSurfaces).forEach((surface) => surface.classList.add("pointer-glass"));
 
-    const measure = () => {
-      const rect = surface.getBoundingClientRect();
-      box = { left: rect.left + window.scrollX, top: rect.top + window.scrollY, width: Math.max(1, rect.width), height: Math.max(1, rect.height) };
-    };
+  let activeSurface = null;
+  let frame = 0;
+  let last = 0;
+  let x = 50, y = 20, alpha = 0;
+  let targetX = 50, targetY = 20, targetAlpha = 0;
 
-    const tick = (now) => {
-      const dt = Math.min(now - last, 50);
-      const posEase = 1 - Math.exp(-dt / 75);
-      const alphaEase = 1 - Math.exp(-dt / 95);
-      last = now;
-      x += (targetX - x) * posEase;
-      y += (targetY - y) * posEase;
-      alpha += (targetAlpha - alpha) * alphaEase;
-
-      surface.style.setProperty("--liquid-x", `${x.toFixed(2)}%`);
-      surface.style.setProperty("--liquid-y", `${y.toFixed(2)}%`);
-      surface.style.setProperty("--liquid-alpha", alpha.toFixed(3));
-
-      const posDelta = Math.abs(targetX - x) + Math.abs(targetY - y);
-      const alphaDelta = Math.abs(targetAlpha - alpha);
-      if (posDelta > 0.08 || alphaDelta > 0.005) {
-        frame = requestAnimationFrame(tick);
-        return;
+  const findSurface = (target) => target instanceof Element ? target.closest(surfaceSelector) : null;
+  const setPointer = (surface, event) => {
+    if (!surface || event.pointerType === "touch") return;
+    activeSurface = surface;
+    const rect = surface.getBoundingClientRect();
+    targetX = Math.max(0, Math.min(100, ((event.clientX - rect.left) / Math.max(1, rect.width)) * 100));
+    targetY = Math.max(0, Math.min(100, ((event.clientY - rect.top) / Math.max(1, rect.height)) * 100));
+    targetAlpha = 1;
+    start();
+  };
+  const tick = (now) => {
+    const dt = Math.min(now - last, 50);
+    const positionEase = 1 - Math.exp(-dt / 75);
+    const alphaEase = 1 - Math.exp(-dt / 95);
+    last = now;
+    x += (targetX - x) * positionEase;
+    y += (targetY - y) * positionEase;
+    alpha += (targetAlpha - alpha) * alphaEase;
+    if (activeSurface?.isConnected) {
+      activeSurface.style.setProperty("--liquid-x", `${x.toFixed(2)}%`);
+      activeSurface.style.setProperty("--liquid-y", `${y.toFixed(2)}%`);
+      activeSurface.style.setProperty("--liquid-alpha", alpha.toFixed(3));
+    }
+    if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.08 || Math.abs(targetAlpha - alpha) > 0.005) {
+      frame = requestAnimationFrame(tick);
+    } else {
+      x = targetX; y = targetY; alpha = targetAlpha; frame = 0;
+      if (alpha <= 0.005 && activeSurface) {
+        activeSurface.style.setProperty("--liquid-alpha", "0");
+        activeSurface = null;
       }
-      x = targetX; y = targetY; alpha = targetAlpha;
-      frame = 0;
-      if (alpha <= 0.005) {
-        surface.style.setProperty("--liquid-alpha", "0");
-      }
-    };
+    }
+  };
+  function start() {
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+  }
 
-    const start = () => {
-      if (!frame) {
-        last = performance.now();
-        frame = requestAnimationFrame(tick);
-      }
-    };
-
-    surface.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "touch") return;
-      measure();
-      const nx = Math.max(0, Math.min(100, ((event.pageX - box.left) / box.width) * 100));
-      const ny = Math.max(0, Math.min(100, ((event.pageY - box.top) / box.height) * 100));
-      if (alpha < 0.02) { x = nx; y = ny; }
-      targetX = nx; targetY = ny; targetAlpha = 1;
-      start();
-    }, { passive: true });
-
-    surface.addEventListener("pointermove", (event) => {
-      if (event.pointerType === "touch") return;
-      if (!box) measure();
-      targetX = Math.max(0, Math.min(100, ((event.pageX - box.left) / box.width) * 100));
-      targetY = Math.max(0, Math.min(100, ((event.pageY - box.top) / box.height) * 100));
-      targetAlpha = 1;
-      start();
-    }, { passive: true });
-
-    surface.addEventListener("pointerleave", () => {
-      box = null;
+  document.addEventListener("pointerover", (event) => {
+    const surface = findSurface(event.target);
+    if (surface && !surface.contains(event.relatedTarget)) setPointer(surface, event);
+  }, { passive: true });
+  document.addEventListener("pointermove", (event) => {
+    const surface = findSurface(event.target);
+    if (surface) setPointer(surface, event);
+  }, { passive: true });
+  document.addEventListener("pointerout", (event) => {
+    const surface = findSurface(event.target);
+    if (!surface || surface.contains(event.relatedTarget)) return;
+    if (activeSurface === surface) {
+      surface.style.setProperty("--liquid-alpha", "0");
       targetAlpha = 0;
       start();
-    }, { passive: true });
-  });
+    }
+  }, { passive: true });
 })();
-
 
 /* ---------- Scroll-driven reveal and subtle page depth ----------
    Below-the-fold content enters once as it reaches the viewport. Above-the-fold
@@ -677,10 +1004,9 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   update();
 })();
 
-/* ---------- Sequential navigation + animated Liquid Glass pill ----------
-   Avoid cross-document View Transition snapshots, which can leave the old page
-   visible underneath the new one. The outgoing page fades first; only after it
-   has cleared does the browser load the destination, which then fades in. */
+/* ---------- Native cross-page navigation + animated Liquid Glass pill ----------
+   Cross-document links are never delayed: navigation starts immediately, while
+   same-page anchors keep their smooth scroll and animated indicator behavior. */
 (() => {
   const root = document.documentElement;
   const nav = document.querySelector('.topbar nav');
@@ -716,7 +1042,12 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   };
 
   const markCurrent = (link) => {
-    navLinks.forEach((item) => item.classList.toggle('is-pill-current', item === link));
+    navLinks.forEach((item) => {
+      const active = item === link;
+      item.classList.toggle('is-pill-current', active);
+      if (active) item.setAttribute('aria-current', item.href.includes('#library') ? 'location' : 'page');
+      else item.removeAttribute('aria-current');
+    });
   };
 
   const movePill = (link, animate = true) => {
@@ -738,6 +1069,25 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const initial = currentLink();
   if (initial) { markCurrent(initial); movePill(initial, false); }
+
+  // The Tài liệu tab becomes the active topbar destination when its section
+  // reaches the reading zone, then returns to Dự án when the reader leaves it.
+  const librarySection = document.getElementById('library');
+  const libraryLink = findLibraryLink();
+  const projectLink = navLinks.find((link) => {
+    try { const url = new URL(link.href, location.href); return isSamePage(url) && !url.hash; }
+    catch (_) { return false; }
+  });
+  if (librarySection && libraryLink && projectLink && 'IntersectionObserver' in window) {
+    const libraryObserver = new IntersectionObserver((entries) => {
+      const visible = entries.some((entry) => entry.isIntersecting);
+      const target = visible ? libraryLink : projectLink;
+      markCurrent(target);
+      movePill(target, true);
+    }, { rootMargin: '-38% 0px -48% 0px', threshold: 0 });
+    libraryObserver.observe(librarySection);
+  }
+
   const refresh = () => movePill(currentLink(), false);
   window.addEventListener('resize', refresh, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh).catch(() => {});
@@ -811,12 +1161,15 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (isSamePage(destination) && !isNavControl) return;
     if (isSamePage(destination) && destination.hash === location.hash) return;
 
-    event.preventDefault();
-    if (navigationPending || root.classList.contains('page-leaving')) return;
+    if (navigationPending || root.classList.contains('page-leaving')) {
+      event.preventDefault();
+      return;
+    }
 
     // Same-document navigation (e.g. Projects -> Tài liệu) moves the pill and
     // scrolls without reloading the page or starting a cross-page transition.
     if (isSamePage(destination)) {
+      event.preventDefault();
       if (isNavLink) { markCurrent(link); movePill(link, true); }
       else if (isBrand && navLinks.length) {
         const home = navLinks.find((item) => {
@@ -829,6 +1182,8 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       return;
     }
 
+    // Cross-document navigation remains native: the browser can start the next
+    // request immediately and use Cross-Document View Transitions where supported.
     navigationPending = true;
     if (isNavLink) {
       markCurrent(link);
@@ -840,11 +1195,6 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       });
       if (home) { markCurrent(home); movePill(home, true); }
     }
-
-    root.classList.remove('page-entering');
-    root.classList.add('page-leaving');
-    const delay = reduceMotion.matches ? 0 : (isNavControl ? 300 : 270);
-    window.setTimeout(() => window.location.assign(destination.href), delay);
   });
 })();
 
